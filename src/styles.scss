@@ -28,6 +28,27 @@ body {
 .layout-topbar {
     top: env(safe-area-inset-top) !important;
 }
+/* Franja detrás del status bar del mismo gris que la topbar (si no, se ve el verde del body encima de la barra gris). */
+.layout-topbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: env(safe-area-inset-top);
+    background-color: #2D2D2D;
+}
+
+/* Modales (p-dialog): que no se metan debajo del status bar ni de la barra de inicio del iPhone.
+   El fondo oscuro sigue cubriendo toda la pantalla; solo el área donde se centra el modal se achica. */
+.p-dialog-mask {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+}
+.p-dialog-mask .p-dialog {
+    max-height: 100% !important;
+}
 
 /* layout-main tiene padding-top:75px (= alto del topbar). Le sumamos el
    alto del status bar para que el contenido tampoco quede tapado. */

@@ -63,7 +63,7 @@
                 
                 <!-- TOGGLE PRODUCTOS / MAPA / INCIDENCIA -->
                 <div class="orden-view-toggle">
-                    <button class="toggle-btn" 
+                    <button class="toggle-btn" *ngIf="showProductsTab"
                             [class.active]="!showMapView && !showCaseView" 
                             (click)="showProducts()">
                         <i class="pi pi-list"></i> Productos
@@ -329,7 +329,7 @@
             <p-tabView styleClass="orden-tabs-mobile" [(activeIndex)]="mobileTab" (onChange)="onMobileTabChange($event)">
                 
                 <!-- TAB 1: PRODUCTOS -->
-                <p-tabPanel header="Productos">
+                <p-tabPanel header="Productos" *ngIf="showProductsTab">
                     <div class="orden-mobile-tab-content">
                         <!-- Mismo contenido de productos -->
                         <div *ngFor="let product of orderSelected.products; index as i" class="orden-producto-item">

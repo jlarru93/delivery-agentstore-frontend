@@ -109,9 +109,19 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         return this.orderSelected?.store?.id ?? this.storeDataStorage?.id ?? null
     }
 
+    /** Pestaña/botón "Productos": no en los pedidos Express (SendAndReciveStore), que no llevan productos */
+    get showProductsTab(): boolean {
+        return !this.orderSelected?.isCommerce();
+    }
+
+    /** Índice de la pestaña "Mapa" en celular (Productos, si está, va primero; luego Info) */
+    get mobileMapTab(): number {
+        return this.showProductsTab ? 2 : 1;
+    }
+
     /** Índice de la pestaña "Incidencia" en celular: va al final */
     get mobileCaseTab(): number {
-        return 3 + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
+        return (this.showProductsTab ? 3 : 2) + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
             + (this.storeDataStorage?.isEnableViewEvidence && this.orderSelected?.evidenceReceptionOrder ? 1 : 0)
     }
 
@@ -618,8 +628,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
 
     // Detectar cambio de tab en mobile
     onMobileTabChange(event: any): void {
-        // Tab 2 es "Mapa" (índice 0=Productos, 1=Info, 2=Mapa, 3=Resumen)
-        if (event.index === 2) {
+        // Orden: [Productos], Info, Mapa (si hay 2 direcciones), Resumen…
+        if (this.orderSelected?.addresses?.length >= 2 && event.index === this.mobileMapTab) {
             this.renderMobileMap();
         }
     }
@@ -627,7 +637,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     // Alternar vista mapa/productos
     toggleMapView() {
         this.showCaseView = false;
-        this.showMapView = !this.showMapView;
+        // Sin productos (Express) el mapa no se "apaga": no hay otra vista a la cual volver
+        this.showMapView = this.showProductsTab ? !this.showMapView : true;
         if (this.showMapView) {
             setTimeout(() => {
                 this.renderLeafletMap('order-map-desktop');
