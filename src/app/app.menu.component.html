@@ -17,74 +17,24 @@
         </a>
     </div>
 
-    <!-- ==================== Selector de Tienda ==================== -->
+    <!-- ==================== Tiendas: abrir / cerrar ==================== -->
+    <!-- Una fila con interruptor por tienda (antes, con 2+ tiendas era un desplegable que se abría fuera de lugar).
+         El interruptor solo muestra el estado: tocar la fila abre el diálogo de confirmación. -->
     <div class="store-selector-container" *ngIf="storesOpen?.length > 0">
-
-        <ng-container *ngIf="storesOpen.length === 1">
-            <div class="store-single-container">
-                <div class="store-single-info">
-                    <i class="pi pi-home store-single-icon"></i>
-                    <div class="store-single-details">
-                        <span class="store-single-name">{{ storesOpen[0].name }}</span>
-                        <span class="store-single-status" 
-                              [class.open]="storesOpen[0].isOpen"
-                              [class.closed]="!storesOpen[0].isOpen">
-                            {{ storesOpen[0].isOpen ? 'Recibiendo pedidos' : 'Cerrada' }}
-                        </span>
-                    </div>
-                </div>
-                <!-- El interruptor solo muestra el estado: al tocarlo se abre el diálogo de confirmación. -->
-                <div class="store-switch-click" (click)="onSingleStoreToggle(storesOpen[0])">
-                    <p-inputSwitch 
-                        [ngModel]="storesOpen[0].isOpen"
-                        [styleClass]="'store-switch'">
-                    </p-inputSwitch>
-                </div>
-            </div>
-        </ng-container>
-
-        <ng-container *ngIf="storesOpen.length > 1">
-            <label class="store-selector-label">Tienda activa</label>
-            <p-dropdown 
-                #storeDropdown
-                [options]="storesOpen" 
-                [(ngModel)]="selectedStoreOpen"
-                optionLabel="name"
-                [styleClass]="'store-dropdown'"
-                [panelStyleClass]="'store-dropdown-panel'"
-                placeholder="Seleccionar tienda"
-                [autoZIndex]="true"
-                [baseZIndex]="1100"
-                [appendTo]="sideRef"
-                (onHide)="storesOpen?.length === 1 && selectedStoreOpen && onStoreItemClick(selectedStoreOpen, storeDropdown)">
-                <ng-template pTemplate="selectedItem">
-                    <div class="store-selected-item" *ngIf="selectedStoreOpen">
-                        <i class="pi" 
-                           [ngClass]="selectedStoreOpen.isOpen ? 'pi-check-circle' : 'pi-times-circle'"
-                           [class.status-open]="selectedStoreOpen.isOpen"
-                           [class.status-closed]="!selectedStoreOpen.isOpen">
-                        </i>
-                        <span class="store-name">{{ selectedStoreOpen.name }}</span>
-                    </div>
-                </ng-template>
-                <ng-template let-store pTemplate="item">
-                    <div class="store-option-item" (click)="onStoreItemClick(store, storeDropdown); $event.stopPropagation()">
-                        <i class="pi" 
-                           [ngClass]="store.isOpen ? 'pi-check-circle' : 'pi-times-circle'"
-                           [class.status-open]="store.isOpen"
-                           [class.status-closed]="!store.isOpen">
-                        </i>
-                        <span class="store-option-name">{{ store.name }}</span>
-                        <span class="store-option-badge" 
-                              [class.open]="store.isOpen"
-                              [class.closed]="!store.isOpen">
-                            {{ store.isOpen ? 'Abierta' : 'Cerrada' }}
-                        </span>
-                    </div>
-                </ng-template>
-            </p-dropdown>
-        </ng-container>
-        
+        <label class="store-selector-label">{{ storesOpen.length > 1 ? 'Tiendas' : 'Tienda' }}</label>
+        <div class="store-list">
+            <button type="button" class="store-row" *ngFor="let store of storesOpen"
+                    [class.is-open]="store.isOpen"
+                    (click)="onSingleStoreToggle(store)"
+                    [attr.aria-label]="(store.isOpen ? 'Cerrar ' : 'Abrir ') + store.name">
+                <span class="store-row-dot"></span>
+                <span class="store-row-text">
+                    <span class="store-row-name">{{ store.name }}</span>
+                    <span class="store-row-status">{{ store.isOpen ? 'Recibiendo pedidos' : 'Cerrada' }}</span>
+                </span>
+                <p-inputSwitch [ngModel]="store.isOpen" [styleClass]="'store-switch'"></p-inputSwitch>
+            </button>
+        </div>
     </div>
     <!-- ==================== FIN Selector de Tienda ==================== -->
 
