@@ -36,6 +36,10 @@
 
             
             
+            <!-- Celular: menú lateral a la izquierda, logo a la derecha (sin el menú de 3 puntos) -->
+            <a href="#" class="sidebar-menu-button" (click)="appMain.onMenuButtonClick($event)" aria-label="Menú">
+                <i class="pi pi-bars" style="color: #FFFFFF;"></i>
+            </a>
             <div class="logo-image" id="logoImagen">
                 <img src="assets/images/LOGOTIPO_BLANK.png" alt="LogoPIWI" class="image-container">
             </div>
@@ -44,12 +48,6 @@
                 <i class="pi pi-volume-off"></i>
                 <span>Silenciar</span>
             </button>
-            <a href="#" class="sidebar-menu-button" (click)="appMain.onMenuButtonClick($event)">
-                <i class="pi pi-bars" style="color: #FFFFFF;"></i>
-            </a>
-            <a href="#" class="topbar-menu-mobile-button" (click)="appMain.onTopbarMobileMenuButtonClick($event)">
-                <i class="pi pi-ellipsis-v" style="color: #FFFFFF;"></i>
-            </a>
         </div>
         <!-- <div class="tristate">
 
