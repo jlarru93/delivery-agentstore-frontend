@@ -30,7 +30,7 @@
                 <span class="store-row-dot"></span>
                 <span class="store-row-text">
                     <span class="store-row-name">{{ store.name }}</span>
-                    <span class="store-row-status">{{ store.isOpen ? 'Recibiendo pedidos' : 'Cerrada' }}</span>
+                    <span class="store-row-status">{{ store.isOpen ? 'Abierta' : 'Cerrada' }}</span>
                 </span>
                 <p-inputSwitch [ngModel]="store.isOpen" [styleClass]="'store-switch'"></p-inputSwitch>
             </button>
