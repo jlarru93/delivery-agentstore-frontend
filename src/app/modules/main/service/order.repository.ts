@@ -57,10 +57,12 @@ export class OrderRepository{
               const orders=this.orders.value
               let orderIndex=orders.findIndex((order)=>order.uuid==messageBean.uuidOrder)
               const order=orders[orderIndex]
-              order.messagesNoReadTotal++
-    
+              if(!order) return   // la orden ya no está en la lista (terminada, de otra tienda)
+              order.messagesNoReadTotal=(order.messagesNoReadTotal??0)+1
+              order.messagesChat=order.messagesChat??[]
+
               let indexMessage=order.messagesChat.findIndex((message)=>message.uuid==messageBean.uuid)
-              if(indexMessage>0){
+              if(indexMessage>=0){
                 order.messagesChat[indexMessage]=messageBean
               }else{
                 order.messagesChat.push(messageBean)

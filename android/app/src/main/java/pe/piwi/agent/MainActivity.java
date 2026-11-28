@@ -90,11 +90,14 @@ public class MainActivity extends BridgeActivity {
         if (intent == null) return;
         String orderUuid = intent.getStringExtra("orderUuid");
         if (orderUuid != null && !orderUuid.isEmpty()) {
+            String openTab = intent.getStringExtra("openTab");
             getSharedPreferences("fcm_data", MODE_PRIVATE)
                     .edit()
                     .putString("pending_order_uuid", orderUuid)
+                    .putString("pending_order_tab", openTab)   // "chat" = abrir la orden en el chat
                     .apply();
             intent.removeExtra("orderUuid");
+            intent.removeExtra("openTab");
         }
     }
 }

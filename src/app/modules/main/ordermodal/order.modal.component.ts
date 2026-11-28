@@ -31,6 +31,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     @Input() visible: boolean = false;
     // Abrir directo en la incidencia del pedido (tocaron la etiqueta INCIDENCIA de la tarjeta)
     @Input() startOnCase: boolean = false;
+    /** Abrir directo en el chat (al tocar el aviso de un mensaje del cliente) */
+    @Input() startOnChat: boolean = false;
     @Output() visibleChange = new EventEmitter<boolean>();
     @Output() editOrder = new EventEmitter<OrderBean>();
 
@@ -56,6 +58,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     showMapView: boolean = false;
     // Vista "Incidencia": el caso de Piwi abierto en este pedido (app-case-thread)
     showCaseView: boolean = false;
+    showChatView: boolean = false;
     mobileTab: number = 0;
     
     // Tracking del motorizado
@@ -130,20 +133,39 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         return this.showProductsTab ? 2 : 1;
     }
 
-    /** Índice de la pestaña "Incidencia" en celular: va al final */
-    get mobileCaseTab(): number {
+    /** Índice de la pestaña "Chat" en celular: justo antes de Incidencia */
+    get mobileChatTab(): number {
         return (this.showProductsTab ? 3 : 2) + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
+            + (this.storeDataStorage?.isEnableViewEvidence && this.orderSelected?.evidenceReceptionOrder ? 1 : 0)
+    }
+
+    /** Índice de la pestaña "Incidencia" en celular: va al final (después del Chat) */
+    get mobileCaseTab(): number {
+        return 1 + (this.showProductsTab ? 3 : 2) + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
             + (this.storeDataStorage?.isEnableViewEvidence && this.orderSelected?.evidenceReceptionOrder ? 1 : 0)
     }
 
     showProducts() {
         this.showMapView = false
         this.showCaseView = false
+        this.showChatView = false
     }
 
     showCase() {
         this.showMapView = false
+        this.showChatView = false
         this.showCaseView = true
+    }
+
+    showChat() {
+        this.showMapView = false
+        this.showCaseView = false
+        this.showChatView = true
+    }
+
+    /** El chat queda de solo lectura cuando el pedido terminó o se canceló */
+    get chatReadOnly(): boolean {
+        return ['done', 'cancel'].includes(this.orderSelected?.status ?? '');
     }
     ngOnInit(): void {
         this.storeDataStorage = JSON.parse(localStorage.getItem('storeBean'))
@@ -231,6 +253,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         this.motorizedTracking = null;
         this.showMapView = false;
         this.showCaseView = false;
+        this.showChatView = false;
         this.mobileTab = 0;
         this.stopTrackingPolling();
         if (this.leafletMap) {
@@ -335,6 +358,13 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             this.showMapView = false;
             this.showCaseView = true;
             this.mobileTab = this.mobileCaseTab;
+        }
+        // Aviso de un mensaje del cliente: abre en el chat
+        if (this.startOnChat) {
+            this.showMapView = false;
+            this.showCaseView = false;
+            this.showChatView = true;
+            this.mobileTab = this.mobileChatTab;
         }
         
         // Cargar Leaflet dinámicamente
@@ -648,6 +678,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     // Alternar vista mapa/productos
     toggleMapView() {
         this.showCaseView = false;
+        this.showChatView = false;
         // Sin productos (Express) el mapa no se "apaga": no hay otra vista a la cual volver
         this.showMapView = this.showProductsTab ? !this.showMapView : true;
         if (this.showMapView) {

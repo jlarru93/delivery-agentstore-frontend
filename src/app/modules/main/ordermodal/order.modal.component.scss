@@ -2410,3 +2410,19 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         }
     }
 }
+
+
+// ========== CHAT con el cliente ==========
+.orden-modal-chat {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.orden-chat-tab {
+    padding: 0 !important;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}

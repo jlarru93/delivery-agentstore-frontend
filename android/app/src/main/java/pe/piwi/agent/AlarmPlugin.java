@@ -132,9 +132,11 @@ public class AlarmPlugin extends Plugin {
         SharedPreferences prefs = getContext()
                 .getSharedPreferences("fcm_data", Context.MODE_PRIVATE);
         String uuid = prefs.getString("pending_order_uuid", null);
-        prefs.edit().remove("pending_order_uuid").apply();
+        String tab  = prefs.getString("pending_order_tab", null);
+        prefs.edit().remove("pending_order_uuid").remove("pending_order_tab").apply();
         JSObject result = new JSObject();
         result.put("order", uuid);
+        if (tab != null) result.put("tab", tab);
         call.resolve(result);
     }
 

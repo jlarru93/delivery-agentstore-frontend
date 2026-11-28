@@ -1,0 +1,30 @@
+<div class="ochat">
+    <div class="ochat-list" #scroll>
+        <div class="ochat-empty" *ngIf="loading"><i class="pi pi-spin pi-spinner"></i> Cargando mensajes…</div>
+        <div class="ochat-empty" *ngIf="!loading && !messages.length && !error">
+            <i class="pi pi-comments"></i>
+            <p>Aún no hay mensajes.</p>
+            <small>Escríbele al cliente si falta un producto, hay un cambio o necesitas confirmar algo.</small>
+        </div>
+
+        <div *ngFor="let m of messages" class="ochat-msg" [class.mine]="isMine(m)"
+             [class.driver]="m.user?.type === 'deliveryMan'" [class.piwi]="m.user?.type === 'adminZone'">
+            <span class="ochat-author" *ngIf="!isMine(m)">{{ author(m) }}</span>
+            <div class="ochat-bubble">{{ m.body }}</div>
+            <span class="ochat-time">{{ time(m) }}</span>
+        </div>
+    </div>
+
+    <div class="ochat-error" *ngIf="error">{{ error }}</div>
+
+    <div class="ochat-input" *ngIf="!readOnly; else closed">
+        <textarea [(ngModel)]="text" rows="1" maxlength="500" placeholder="Escribe un mensaje al cliente…"
+                  (keydown)="onKey($event)" aria-label="Mensaje"></textarea>
+        <button type="button" class="ochat-send" (click)="send()" [disabled]="!text.trim() || sending" aria-label="Enviar">
+            <i class="pi" [ngClass]="sending ? 'pi-spin pi-spinner' : 'pi-send'"></i>
+        </button>
+    </div>
+    <ng-template #closed>
+        <div class="ochat-closed">El pedido terminó: el chat queda solo para consulta.</div>
+    </ng-template>
+</div>
