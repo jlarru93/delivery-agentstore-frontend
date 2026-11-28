@@ -56,6 +56,8 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
     // Igual que el chat de la app de usuario: el campo pegado al teclado y la lista baja al último mensaje al abrirlo.
     async ngOnInit(): Promise<void> {
         if (!this.isNative) return;
+        // Sin la barra "∧ ∨ Done" desde que se abre la orden (si se espera al foco, el teclado ya salió con la barra)
+        Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => { });
         try {
             this.keyboardListeners.push(
                 await Keyboard.addListener('keyboardWillShow', () => this.zone.run(() => {
@@ -71,7 +73,8 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
         this.sub?.unsubscribe();
         this.keyboardListeners.forEach(l => l.remove());
         this.keyboardListeners = [];
-        this.onInputBlur();
+        if (this.orderRepository.openChatUuid === this.orderUuid) this.orderRepository.openChatUuid = null;
+        if (this.isNative) Keyboard.setAccessoryBarVisible({ isVisible: true }).catch(() => { });
     }
 
     /** Sin la barra "∧ ∨ Done" encima del teclado mientras se escribe en el chat (solo iPhone) */
@@ -80,7 +83,22 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
     }
 
     onInputBlur(): void {
-        if (this.isNative) Keyboard.setAccessoryBarVisible({ isVisible: true }).catch(() => { });
+        // la barra se devuelve al cerrar la orden (ngOnDestroy), no al salir del campo
+    }
+
+    /**
+     * Marca como leídos los mensajes que no son del POS y que este agente aún no leyó
+     * (POST /chat/message/read/agentStore) y deja en 0 el globo de la tarjeta.
+     */
+    private markRead(): void {
+        if (!this.orderUuid) return;
+        this.orderRepository.openChatUuid = this.orderUuid;
+        this.orderRepository.markChatRead(this.orderUuid);
+        const pending = this.messages
+            .filter(m => !this.isMine(m) && !(m.readUser ?? []).some(r => Number(r.id) === this.myId))
+            .map(m => ({ uuidMessage: m.uuid, uuidOrder: m.uuidOrder }));
+        if (!pending.length) return;
+        this.chatService.readMessages(pending as any).subscribe({ error: () => { /* se reintenta al volver a abrir */ } });
     }
 
     /** Tocar la conversación cierra el teclado (como Telegram / WhatsApp) */
@@ -101,6 +119,7 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
                 this.merge(list);
                 this.loading = false;
                 this.scrollToEnd();
+                this.markRead();
             },
             error: () => {
                 this.loading = false;
@@ -114,6 +133,7 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
             if (!data?.uuid || data.uuidOrder !== this.orderUuid) return;
             this.merge([ChatResponse.toBean(data)]);
             this.scrollToEnd();
+            this.markRead();
         });
     }
 

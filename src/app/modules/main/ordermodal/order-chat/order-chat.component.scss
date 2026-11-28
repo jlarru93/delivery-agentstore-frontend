@@ -102,7 +102,8 @@ $muted: #757575;
     display: flex;
     align-items: flex-end;
     gap: 8px;
-    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    // sin env(safe-area-inset-bottom): el modal ya termina encima de la barra de inicio (padding de .p-dialog-mask)
+    padding: 6px 10px 8px;
     border-top: 1px solid $border;
     background: #fff;
 

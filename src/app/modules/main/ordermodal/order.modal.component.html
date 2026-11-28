@@ -75,7 +75,7 @@
                         <i class="pi pi-map"></i> Mapa
                     </button>
                     <button class="toggle-btn" [class.active]="showChatView" (click)="showChat()">
-                        <i class="pi pi-comments"></i> Chat
+                        <i class="pi pi-comments"></i> {{ chatTabLabel }}
                     </button>
                     <button class="toggle-btn toggle-case"
                             [class.active]="showCaseView" [class.needs-you]="caseNeedsYou"
@@ -565,7 +565,7 @@
                 </p-tabPanel>
 
                 <!-- TAB: CHAT con el cliente (antes de Incidencia: ver mobileChatTab) -->
-                <p-tabPanel header="Chat">
+                <p-tabPanel [header]="chatTabLabel">
                     <div class="orden-mobile-tab-content orden-chat-tab">
                         <app-order-chat [orderUuid]="orderSelected?.uuid" [store]="orderSelected?.store"
                                     [customerName]="orderSelected?.getClientName?.() || 'Cliente'" [readOnly]="chatReadOnly"></app-order-chat>

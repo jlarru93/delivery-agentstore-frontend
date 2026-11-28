@@ -163,6 +163,12 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         this.showChatView = true
     }
 
+    /** "Chat" o "Chat (2)" con los mensajes sin leer de la orden */
+    get chatTabLabel(): string {
+        const n = Number(this.orderSelected?.messagesNoReadTotal) || 0;
+        return n > 0 ? `Chat (${n})` : 'Chat';
+    }
+
     /** El chat queda de solo lectura cuando el pedido terminó o se canceló */
     get chatReadOnly(): boolean {
         return ['done', 'cancel'].includes(this.orderSelected?.status ?? '');

@@ -2426,3 +2426,50 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
     display: flex;
     flex-direction: column;
 }
+
+
+// ========== CELULAR: alto exacto, sin desbordes ==========
+// Antes: .orden-modal-content con calc(100vh - 70px) y los paneles con calc(100% - 60px) (la barra de pestañas mide más):
+// la suma pasaba el alto del modal y lo de abajo (el campo del chat) quedaba cortado. Ahora todo es flex en columna.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        display: flex;
+        flex-direction: column;
+
+        .p-dialog-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+        .orden-mobile-view {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto !important;
+            display: flex !important;
+            flex-direction: column;
+        }
+        .orden-tabs-mobile {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto;
+            display: flex;
+            flex-direction: column;
+
+            > .p-tabview {
+                flex: 1 1 auto;
+                min-height: 0;
+                display: flex;
+                flex-direction: column;
+            }
+            .p-tabview-nav-container {
+                flex-shrink: 0;
+            }
+            .p-tabview-panels {
+                flex: 1 1 auto;
+                min-height: 0;
+                height: auto !important;
+            }
+        }
+    }
+}
