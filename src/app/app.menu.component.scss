@@ -350,8 +350,12 @@ $border-subtle: rgba(255, 255, 255, 0.1);
     white-space: nowrap;
     transition: opacity .2s;
 
-    &--hidden {
-        opacity: 0;
+    // Solo en escritorio con el menú plegado. En celular el menú abierto no marca sidebarActive (eso lo pone el
+    // mouseover), así que la versión aparecía recién al tocar algo dentro del menú.
+    @media (min-width: 992px) {
+        &--hidden {
+            opacity: 0;
+        }
     }
 }
 
