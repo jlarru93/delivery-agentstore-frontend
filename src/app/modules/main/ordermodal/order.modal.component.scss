@@ -2392,3 +2392,21 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         }
     }
 }
+
+// ========== CELULAR: modal a pantalla completa ==========
+// Casi completo no servía: tapaba todo igual y dejaba un borde sin uso. El área segura (status bar y barra de inicio)
+// la respeta el padding de .p-dialog-mask en styles.scss, por eso alto 100% y no 100vh.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+
+        .p-dialog-header {
+            border-radius: 0 !important;
+        }
+    }
+}

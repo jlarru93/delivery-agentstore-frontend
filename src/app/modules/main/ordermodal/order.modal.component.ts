@@ -14,6 +14,7 @@ import { OrderResponse } from "../service/data/response";
 import { Subscription } from "rxjs";
 import { CaseWatchService } from "src/app/modules/support/case-watch.service";
 import { StoreCase } from "src/app/modules/support/support.models";
+import { Capacitor } from "@capacitor/core";
 
 
 @Component({
@@ -107,6 +108,16 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     /** Local del pedido (el POS puede atender más de uno) */
     get orderStoreId(): number | null {
         return this.orderSelected?.store?.id ?? this.storeDataStorage?.id ?? null
+    }
+
+    /** Celular: el modal usa la vista por pestañas (mismo corte que el SCSS, 768px) */
+    get isMobile(): boolean {
+        return window.innerWidth <= 768;
+    }
+
+    /** "Imprimir comanda" solo en computadora: en la app y en el navegador del celular no imprime. */
+    get canPrint(): boolean {
+        return !Capacitor.isNativePlatform() && !this.isMobile;
     }
 
     /** Pestaña/botón "Productos": no en los pedidos Express (SendAndReciveStore), que no llevan productos */
@@ -743,7 +754,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         if (this.orderSelected.status === 'open') {
             this.readyToDmAt = Math.max(0, this.readyToDmAt - 5);
         } else {
-            this.readyToDmMinutesAt = Math.max(0, this.readyToDmMinutesAt - 5);
+            // El tiempo de preparación solo se puede aumentar: no baja del que ya está guardado
+            this.readyToDmMinutesAt = Math.max(this.orderSelected?.readyToDmMinutesAt || 0, this.readyToDmMinutesAt - 5);
         }
     }
 
@@ -774,8 +786,9 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             }, (error) => {
                 this.messageService.add({
                     severity: 'error',
-                    summary: 'Error',
-                    detail: error.error.messages[0].message
+                    summary: 'No se pudo actualizar la hora',
+                    detail: error?.error?.messages?.[0]?.message || 'Intenta de nuevo en unos segundos.',
+                    life: 6000
                 });
                 this.loadingButtonUpdateTime = false
             })
@@ -784,7 +797,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             this.messageService.add({
                 severity: 'error',
                 summary: 'Error',
-                detail: 'El tiempo de preparacion debe ser mayor que el tiempo actual'
+                detail: `Solo puedes aumentar el tiempo de preparación: hoy está en ${item.readyToDmMinutesAt} min.`
             });
             this.loadingButtonUpdateTime = false
         }
