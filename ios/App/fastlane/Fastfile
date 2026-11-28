@@ -1,0 +1,89 @@
+# POS Piwi: build de iOS en CI (GitHub Actions) y subida a TestFlight.
+#
+# Firma manual sin fastlane match (igual que la app de usuario): el .p12 (Apple Distribution) y los perfiles
+# llegan como secrets, el workflow los pasa a archivos y aquí se importan a un llavero temporal que muere con el runner.
+#
+# Variables que pone el workflow:
+#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_P8   → clave API de App Store Connect
+#   P12_PATH, IOS_DIST_P12_PASSWORD          → certificado de distribución (el mismo de la app de usuario)
+#   PROFILE_PATH                             → perfil de la app (pe.piwi.agent)
+#   SHARE_PROFILE_PATH                       → perfil de la extensión "Compartir" (pe.piwi.agent.ShareExtension)
+#   BUILD_NUMBER                             → número de build (100 + corrida: el 1 ya se usó en la primera subida)
+#   SKIP_UPLOAD=1                            → solo compila (no sube a TestFlight)
+
+default_platform(:ios)
+
+TEAM_ID      = "ZGGGK82LRQ"
+BUNDLE_ID    = "pe.piwi.agent"
+PROFILE_NAME = "POS Piwi AppStore CI"
+
+SHARE_BUNDLE_ID    = "pe.piwi.agent.ShareExtension"
+SHARE_PROFILE_NAME = "POS Piwi Share AppStore CI"
+
+platform :ios do
+  desc "Compila Release firmado y lo sube a TestFlight"
+  lane :beta do
+    setup_ci
+
+    import_certificate(
+      certificate_path: ENV.fetch("P12_PATH"),
+      certificate_password: ENV.fetch("IOS_DIST_P12_PASSWORD"),
+      keychain_name: "fastlane_tmp_keychain",
+      keychain_password: ""
+    )
+    install_provisioning_profile(path: ENV.fetch("PROFILE_PATH"))
+    install_provisioning_profile(path: ENV.fetch("SHARE_PROFILE_PATH"))
+
+    [["App", BUNDLE_ID, PROFILE_NAME], ["ShareExtension", SHARE_BUNDLE_ID, SHARE_PROFILE_NAME]].each do |target, bundle, profile|
+      update_code_signing_settings(
+        path: "App.xcodeproj",
+        targets: [target],
+        build_configurations: ["Release"],
+        use_automatic_signing: false,
+        team_id: TEAM_ID,
+        bundle_identifier: bundle,
+        code_sign_identity: "Apple Distribution",
+        profile_name: profile
+      )
+    end
+
+    build_number = ENV.fetch("BUILD_NUMBER")
+    UI.message("Versión #{get_version_number(xcodeproj: 'App.xcodeproj', target: 'App')} (build #{build_number})")
+
+    build_app(
+      project: "App.xcodeproj",
+      scheme: "App",
+      configuration: "Release",
+      export_method: "app-store",
+      output_directory: "build",
+      output_name: "POSPiwi.ipa",
+      clean: true,
+      xcargs: "CURRENT_PROJECT_VERSION=#{build_number}",
+      export_options: {
+        signingStyle: "manual",
+        provisioningProfiles: {
+          BUNDLE_ID => PROFILE_NAME,
+          SHARE_BUNDLE_ID => SHARE_PROFILE_NAME
+        }
+      }
+    )
+
+    if ENV["SKIP_UPLOAD"] == "1"
+      UI.important("SKIP_UPLOAD=1 → no se sube a TestFlight")
+      next
+    end
+
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("ASC_KEY_ID"),
+      issuer_id: ENV.fetch("ASC_ISSUER_ID"),
+      key_content: ENV.fetch("ASC_KEY_P8"),
+      in_house: false
+    )
+
+    upload_to_testflight(
+      api_key: api_key,
+      ipa: "build/POSPiwi.ipa",
+      skip_waiting_for_build_processing: true
+    )
+  end
+end
