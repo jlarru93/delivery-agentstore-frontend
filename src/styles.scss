@@ -39,6 +39,21 @@ body {
     background-color: #2D2D2D;
 }
 
+/* Menú lateral en celular: por encima de TODO (también de la topbar, z-index 998) y su fondo oscuro cubre la
+   pantalla completa. Antes la máscara (997) quedaba debajo de la topbar y la topbar seguía viéndose encima.
+   El contenido del menú empieza debajo del status bar y termina encima de la barra de inicio. */
+@media (max-width: 991px) {
+    .layout-sidebar {
+        z-index: 1100 !important;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        box-sizing: border-box;
+    }
+    .layout-main-mask {
+        z-index: 1050 !important;
+    }
+}
+
 /* Modales (p-dialog): que no se metan debajo del status bar ni de la barra de inicio del iPhone.
    El fondo oscuro sigue cubriendo toda la pantalla; solo el área donde se centra el modal se achica. */
 .p-dialog-mask {
