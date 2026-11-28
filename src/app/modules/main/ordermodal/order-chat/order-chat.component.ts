@@ -1,4 +1,6 @@
-import { Component, ElementRef, Input, OnChanges, OnDestroy, SimpleChanges, ViewChild } from '@angular/core';
+import { Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { Capacitor, PluginListenerHandle } from '@capacitor/core';
+import { Keyboard } from '@capacitor/keyboard';
 import { Subscription } from 'rxjs';
 import { v4 as uuidv4 } from 'uuid';
 import { ChatBean, StoreBean, UserBean } from 'src/app/chat/data.chat';
@@ -19,7 +21,7 @@ import { AuthService } from 'src/app/utils/auth.service';
     templateUrl: './order-chat.component.html',
     styleUrls: ['./order-chat.component.scss'],
 })
-export class OrderChatComponent implements OnChanges, OnDestroy {
+export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
     @Input() orderUuid: string;
     @Input() store: { id?: number; name?: string } | null;
     @Input() customerName = 'Cliente';
@@ -37,8 +39,13 @@ export class OrderChatComponent implements OnChanges, OnDestroy {
     private sub?: Subscription;
     private readonly myId: number;
 
+    /** Teclado abierto (iPhone): sin el margen de la barra de inicio, el campo queda pegado al teclado */
+    keyboardOpen = false;
+    private keyboardListeners: PluginListenerHandle[] = [];
+    private readonly isNative = Capacitor.isNativePlatform();
+
     constructor(private chatService: ChatService, private chatHandler: ChatHandler,
-                private orderRepository: OrderRepository, private auth: AuthService) {
+                private orderRepository: OrderRepository, private auth: AuthService, private zone: NgZone) {
         try { this.myId = Number(this.auth.getUserFromToken()?.id) || -1; } catch { this.myId = -1; }
     }
 
@@ -46,8 +53,39 @@ export class OrderChatComponent implements OnChanges, OnDestroy {
         if (changes['orderUuid'] && this.orderUuid) this.load();
     }
 
+    // Igual que el chat de la app de usuario: el campo pegado al teclado y la lista baja al último mensaje al abrirlo.
+    async ngOnInit(): Promise<void> {
+        if (!this.isNative) return;
+        try {
+            this.keyboardListeners.push(
+                await Keyboard.addListener('keyboardWillShow', () => this.zone.run(() => {
+                    this.keyboardOpen = true;
+                    this.scrollToEnd();
+                })),
+                await Keyboard.addListener('keyboardWillHide', () => this.zone.run(() => this.keyboardOpen = false)),
+            );
+        } catch { /* sin el plugin (web): nada */ }
+    }
+
     ngOnDestroy(): void {
         this.sub?.unsubscribe();
+        this.keyboardListeners.forEach(l => l.remove());
+        this.keyboardListeners = [];
+        this.onInputBlur();
+    }
+
+    /** Sin la barra "∧ ∨ Done" encima del teclado mientras se escribe en el chat (solo iPhone) */
+    onInputFocus(): void {
+        if (this.isNative) Keyboard.setAccessoryBarVisible({ isVisible: false }).catch(() => { });
+    }
+
+    onInputBlur(): void {
+        if (this.isNative) Keyboard.setAccessoryBarVisible({ isVisible: true }).catch(() => { });
+    }
+
+    /** Tocar la conversación cierra el teclado (como Telegram / WhatsApp) */
+    hideKeyboard(): void {
+        if (this.isNative && this.keyboardOpen) Keyboard.hide().catch(() => { });
     }
 
     private load(): void {

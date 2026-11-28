@@ -1,5 +1,5 @@
-<div class="ochat">
-    <div class="ochat-list" #scroll>
+<div class="ochat" [class.keyboard-open]="keyboardOpen">
+    <div class="ochat-list" #scroll (click)="hideKeyboard()">
         <div class="ochat-empty" *ngIf="loading"><i class="pi pi-spin pi-spinner"></i> Cargando mensajes…</div>
         <div class="ochat-empty" *ngIf="!loading && !messages.length && !error">
             <i class="pi pi-comments"></i>
@@ -18,9 +18,11 @@
     <div class="ochat-error" *ngIf="error">{{ error }}</div>
 
     <div class="ochat-input" *ngIf="!readOnly; else closed">
-        <textarea [(ngModel)]="text" rows="1" maxlength="500" placeholder="Escribe un mensaje al cliente…"
-                  (keydown)="onKey($event)" aria-label="Mensaje"></textarea>
-        <button type="button" class="ochat-send" (click)="send()" [disabled]="!text.trim() || sending" aria-label="Enviar">
+        <textarea [(ngModel)]="text" rows="1" maxlength="500" placeholder="Escribe un mensaje…" enterkeyhint="send"
+                  autocomplete="off" (keydown)="onKey($event)" (focus)="onInputFocus()" (blur)="onInputBlur()"
+                  aria-label="Mensaje"></textarea>
+        <!-- mousedown sin foco: tocar Enviar no cierra el teclado (se puede seguir escribiendo) -->
+        <button type="button" class="ochat-send" (mousedown)="$event.preventDefault()" (click)="send()" [disabled]="!text.trim() || sending" aria-label="Enviar">
             <i class="pi" [ngClass]="sending ? 'pi-spin pi-spinner' : 'pi-send'"></i>
         </button>
     </div>
