@@ -50,6 +50,11 @@ jobs:
       - name: Capacitor sync
         run: npx cap sync ios
 
+      # Descarga los paquetes de Swift (Capacitor, Firebase) ANTES de fastlane. Si no, el primer
+      # "xcodebuild -showBuildSettings" de build_app los resuelve y se pasa del tiempo de fastlane (~3 s por intento).
+      - name: Resolver paquetes de Swift
+        run: xcodebuild -resolvePackageDependencies -project ios/App/App.xcodeproj -scheme App
+
       - name: Secrets de firma a archivos
         env:
           IOS_DIST_P12_BASE64: ${{ secrets.IOS_DIST_P12_BASE64 }}
@@ -74,6 +79,9 @@ jobs:
           ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
           ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
           BUILD_NUMBER: ${{ github.run_number }}
+          # Margen para "xcodebuild -showBuildSettings" (con SPM puede tardar más de los 3 s por defecto)
+          FASTLANE_XCODEBUILD_SETTINGS_TIMEOUT: "120"
+          FASTLANE_XCODEBUILD_SETTINGS_RETRIES: "4"
           SKIP_UPLOAD: ${{ (github.event_name == 'workflow_dispatch' && !inputs.upload) && '1' || '0' }}
         run: |
           export BUILD_NUMBER=$((100 + BUILD_NUMBER))
