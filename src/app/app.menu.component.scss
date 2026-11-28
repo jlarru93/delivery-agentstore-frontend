@@ -338,3 +338,18 @@ $border-subtle: rgba(255, 255, 255, 0.1);
         cursor: pointer;
     }
 }
+
+
+// ========== Versión de la app (pie del menú) ==========
+.menu-app-version {
+    padding: 12px 16px;
+    font-size: 12px;
+    color: #9E9E9E;
+    text-align: center;
+    white-space: nowrap;
+    transition: opacity .2s;
+
+    &--hidden {
+        opacity: 0;
+    }
+}

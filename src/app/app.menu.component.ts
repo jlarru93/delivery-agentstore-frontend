@@ -1,5 +1,6 @@
 import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild } from '@angular/core';
 import { Capacitor } from '@capacitor/core';
+import { appVersionLabel } from './utils/app-version';
 import { AppMainComponent } from './app.main.component';
 import { ProductService } from './modules/product/service/product.service';
 import { StoreResponse } from './modules/product/service/data/response';
@@ -30,6 +31,9 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
 
     model: any[];
 
+    /** Versión instalada (pie del menú): Android versionName (versionCode), iOS versión (build), web version.json */
+    appVersion = '';
+
     storesOpen: StatusOpenStoreBean[] = [];
     selectedStoreOpen: StatusOpenStoreBean | null = null;
     private storesSubscription: Subscription;
@@ -50,6 +54,7 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
     ) { }
 
     ngOnInit() {
+        appVersionLabel().then(v => this.appVersion = v);
         this.model = [
             { label: 'Perfil', icon: 'pi pi-fw pi-user', routerLink: ['/profile'] },
             { label: 'Órdenes', icon: 'pi pi-fw pi-user-plus', routerLink: ['/main'] },
