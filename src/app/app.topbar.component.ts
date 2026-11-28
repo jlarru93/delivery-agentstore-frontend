@@ -487,7 +487,10 @@ export class AppTopBarComponent implements OnInit, AfterViewInit, OnDestroy {
     async logout() {
         await this.push.unregisterFromEngine();
         await this.auth.signOut();
+        // El aviso de "Alertas de órdenes" es por equipo: no vuelve a salir en cada inicio de sesión
+        const notifShown = localStorage.getItem('piwi_notif_onboarding_shown');
         localStorage.clear();
+        if (notifShown) localStorage.setItem('piwi_notif_onboarding_shown', notifShown);
         try {
             this.service.deleteContentFileAgentStore().subscribe((resp) => {
                 if (!resp.success) {
