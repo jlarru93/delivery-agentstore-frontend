@@ -170,7 +170,22 @@ export class OrderRepository{
 
         },this.intervalMs)
     }
+    /**
+     * Tiendas del agente. Al abrir la app, la topbar todavía no las trae: se usan las de la última vez (lstIdStore) para
+     * pedir órdenes de inmediato. Sin ninguna, no se consulta (antes se "cargaba" una lista vacía y no se reintentaba).
+     */
+    private currentStoreIds(storeIds: string): string {
+        if (storeIds && storeIds.trim() !== '') return storeIds
+        try {
+            const saved = JSON.parse(localStorage.getItem('lstIdStore') || '[]')
+            if (Array.isArray(saved) && saved.length) return saved.join(',')
+        } catch { /* sin almacenamiento */ }
+        return ''
+    }
+
     private getOrder(storeIds: string){
+        storeIds = this.currentStoreIds(storeIds)
+        if (!storeIds) return   // todavía sin tiendas: cuando lleguen, listStore$ vuelve a pedir
         console.log('data type?', storeIds)
         this.orderService.getOrders(storeIds).subscribe((resp)=>{
             const storeID = storeIds.split(",")
