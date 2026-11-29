@@ -1,4 +1,4 @@
-import { Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, Input, NgZone, OnChanges, OnDestroy, OnInit, SimpleChanges, ViewChild } from '@angular/core';
 import { Capacitor, PluginListenerHandle } from '@capacitor/core';
 import { Keyboard } from '@capacitor/keyboard';
 import { Subscription } from 'rxjs';
@@ -21,7 +21,7 @@ import { AuthService } from 'src/app/utils/auth.service';
     templateUrl: './order-chat.component.html',
     styleUrls: ['./order-chat.component.scss'],
 })
-export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
+export class OrderChatComponent implements OnInit, OnChanges, OnDestroy, AfterViewInit {
     @Input() orderUuid: string;
     @Input() store: { id?: number; name?: string } | null;
     @Input() customerName = 'Cliente';
@@ -29,6 +29,27 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
     @Input() readOnly = false;
 
     @ViewChild('scroll') scroll?: ElementRef<HTMLDivElement>;
+
+    /**
+     * ¿Estaba al fondo de la conversación? Si sí, cuando la lista cambia de alto (teclado que se abre o cierra, o la
+     * pestaña que se muestra) se queda pegada abajo: antes el teclado tapaba los últimos mensajes.
+     */
+    private atBottom = true;
+    private resizeObserver?: ResizeObserver;
+
+    ngAfterViewInit(): void {
+        const el = this.scroll?.nativeElement;
+        if (!el || typeof ResizeObserver === 'undefined') return;
+        this.resizeObserver = new ResizeObserver(() => {
+            if (this.atBottom) el.scrollTop = el.scrollHeight;
+        });
+        this.resizeObserver.observe(el);
+    }
+
+    onListScroll(): void {
+        const el = this.scroll?.nativeElement;
+        if (el) this.atBottom = el.scrollHeight - el.scrollTop - el.clientHeight < 60;
+    }
 
     messages: ChatBean[] = [];
     loading = false;
@@ -73,6 +94,7 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
         this.sub?.unsubscribe();
         this.keyboardListeners.forEach(l => l.remove());
         this.keyboardListeners = [];
+        this.resizeObserver?.disconnect();
         if (this.orderRepository.openChatUuid === this.orderUuid) this.orderRepository.openChatUuid = null;
         if (this.isNative) Keyboard.setAccessoryBarVisible({ isVisible: true }).catch(() => { });
     }
@@ -211,6 +233,7 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
 
     /** Al abrir: directo al último mensaje. Con un mensaje nuevo: desplazamiento suave (como la app de usuario). */
     private scrollToEnd(smooth = true): void {
+        this.atBottom = true;
         setTimeout(() => {
             const el = this.scroll?.nativeElement;
             if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });

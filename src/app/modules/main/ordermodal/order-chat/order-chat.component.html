@@ -1,5 +1,5 @@
 <div class="ochat" [class.keyboard-open]="keyboardOpen">
-    <div class="ochat-list" #scroll (click)="hideKeyboard()">
+    <div class="ochat-list" #scroll (click)="hideKeyboard()" (scroll)="onListScroll()">
         <div class="ochat-empty" *ngIf="loading"><i class="pi pi-spin pi-spinner"></i> Cargando mensajes…</div>
         <div class="ochat-empty" *ngIf="!loading && !messages.length && !error">
             <i class="pi pi-comments"></i>
