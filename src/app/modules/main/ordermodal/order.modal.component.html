@@ -1,4 +1,5 @@
-<p-toast [baseZIndex]="1000"></p-toast>
+<!-- Por encima del modal (si no, los avisos quedan detrás de él) -->
+<p-toast [baseZIndex]="20000"></p-toast>
 <p-dialog 
     [(visible)]="visible" 
     (visibleChange)="onVisibleChange($event)"
@@ -30,8 +31,8 @@
                     tooltipPosition="bottom"
                     (click)="onEditOrder()">
                 </button>
-                <!-- Botón imprimir solo en desktop -->
-                <button 
+                <!-- Botón imprimir solo en desktop (en celular no imprime) -->
+                <button *ngIf="canPrint" 
                     pButton 
                     type="button" 
                     icon="pi pi-print" 
@@ -63,8 +64,8 @@
                 
                 <!-- TOGGLE PRODUCTOS / MAPA / INCIDENCIA -->
                 <div class="orden-view-toggle">
-                    <button class="toggle-btn" 
-                            [class.active]="!showMapView && !showCaseView" 
+                    <button class="toggle-btn" *ngIf="showProductsTab"
+                            [class.active]="!showMapView && !showCaseView && !showChatView" 
                             (click)="showProducts()">
                         <i class="pi pi-list"></i> Productos
                     </button>
@@ -72,6 +73,9 @@
                             [class.active]="showMapView" 
                             (click)="toggleMapView()">
                         <i class="pi pi-map"></i> Mapa
+                    </button>
+                    <button class="toggle-btn" [class.active]="showChatView" (click)="showChat()">
+                        <i class="pi pi-comments"></i> {{ chatTabLabel }}
                     </button>
                     <button class="toggle-btn toggle-case"
                             [class.active]="showCaseView" [class.needs-you]="caseNeedsYou"
@@ -81,6 +85,12 @@
                 </div>
 
                 <!-- VISTA INCIDENCIA: el caso de Piwi en este pedido (ver y responder sin salir) -->
+                <!-- VISTA CHAT: conversación con el cliente (y el motorizado) -->
+                <div class="orden-modal-chat" *ngIf="showChatView">
+                    <app-order-chat [orderUuid]="orderSelected?.uuid" [store]="orderSelected?.store"
+                                    [customerName]="orderSelected?.getClientName?.() || 'Cliente'" [readOnly]="chatReadOnly"></app-order-chat>
+                </div>
+
                 <div class="orden-modal-caso" *ngIf="showCaseView">
                     <app-order-cases [orderId]="orderSelected?.id" [storeId]="orderStoreId" [startCode]="orderCase?.code"></app-order-cases>
                 </div>
@@ -129,7 +139,7 @@
                 </div>
                 
                 <!-- VISTA PRODUCTOS -->
-                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView">
+                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView && !showChatView">
                     <button id="btnOnClicked" (click)="accordionFunction()" style="display: none;"></button>
                     
                     <!-- Mensaje si no hay productos -->
@@ -329,7 +339,7 @@
             <p-tabView styleClass="orden-tabs-mobile" [(activeIndex)]="mobileTab" (onChange)="onMobileTabChange($event)">
                 
                 <!-- TAB 1: PRODUCTOS -->
-                <p-tabPanel header="Productos">
+                <p-tabPanel header="Productos" *ngIf="showProductsTab">
                     <div class="orden-mobile-tab-content">
                         <!-- Mismo contenido de productos -->
                         <div *ngFor="let product of orderSelected.products; index as i" class="orden-producto-item">
@@ -554,6 +564,14 @@
                     </div>
                 </p-tabPanel>
 
+                <!-- TAB: CHAT con el cliente (antes de Incidencia: ver mobileChatTab) -->
+                <p-tabPanel [header]="chatTabLabel">
+                    <div class="orden-mobile-tab-content orden-chat-tab">
+                        <app-order-chat [orderUuid]="orderSelected?.uuid" [store]="orderSelected?.store"
+                                    [customerName]="orderSelected?.getClientName?.() || 'Cliente'" [readOnly]="chatReadOnly"></app-order-chat>
+                    </div>
+                </p-tabPanel>
+
                 <!-- TAB: INCIDENCIA (al final, para no mover el índice del mapa) -->
                 <p-tabPanel [header]="caseTabLabel">
                     <div class="orden-mobile-tab-content">
@@ -562,8 +580,8 @@
                 </p-tabPanel>
             </p-tabView>
             
-            <!-- FAB IMPRIMIR (MÓVIL) -->
-            <button 
+            <!-- FAB IMPRIMIR (MÓVIL): oculto mientras imprimir no funcione en celular -->
+            <button *ngIf="canPrint" 
                 pButton 
                 type="button" 
                 icon="pi pi-print" 

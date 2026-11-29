@@ -1,4 +1,6 @@
-import { Component, OnInit, OnDestroy, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy, AfterViewInit, ViewChild } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
+import { appVersionLabel } from './utils/app-version';
 import { AppMainComponent } from './app.main.component';
 import { ProductService } from './modules/product/service/product.service';
 import { StoreResponse } from './modules/product/service/data/response';
@@ -16,15 +18,21 @@ import { AuthService } from './utils/auth.service';
 import { MenuService } from './app.menu.service';
 import { ConfirmationService } from 'primeng/api';
 
+/** Ya se mostró en este equipo el modal de "Alertas de órdenes" al primer ingreso. */
+export const NOTIF_ONBOARDING_KEY = 'piwi_notif_onboarding_shown';
+
 @Component({
     selector: 'app-menu',
     styleUrls: ['./app.menu.component.scss'],
     templateUrl: './app.menu.component.html',
     providers: [ConfirmationService]
 })
-export class AppMenuComponent implements OnInit, OnDestroy {
+export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
 
     model: any[];
+
+    /** Versión instalada (pie del menú): Android versionName (versionCode), iOS versión (build), web version.json */
+    appVersion = '';
 
     storesOpen: StatusOpenStoreBean[] = [];
     selectedStoreOpen: StatusOpenStoreBean | null = null;
@@ -46,6 +54,7 @@ export class AppMenuComponent implements OnInit, OnDestroy {
     ) { }
 
     ngOnInit() {
+        appVersionLabel().then(v => this.appVersion = v);
         this.model = [
             { label: 'Perfil', icon: 'pi pi-fw pi-user', routerLink: ['/profile'] },
             { label: 'Órdenes', icon: 'pi pi-fw pi-user-plus', routerLink: ['/main'] },
@@ -74,6 +83,21 @@ export class AppMenuComponent implements OnInit, OnDestroy {
                 }
             }
         });
+    }
+
+    /**
+     * Primer ingreso en la app (celular): abre "Alertas de órdenes" para que active las notificaciones y le lleguen
+     * los pedidos. Se guarda en este equipo y no vuelve a salir solo; queda en el menú lateral.
+     */
+    ngAfterViewInit() {
+        if (!Capacitor.isNativePlatform()) return;
+        let shown = false;
+        try { shown = localStorage.getItem(NOTIF_ONBOARDING_KEY) === '1'; } catch { }
+        if (shown) return;
+        setTimeout(() => {
+            try { localStorage.setItem(NOTIF_ONBOARDING_KEY, '1'); } catch { }
+            this.notifConfigModal?.open();
+        }, 1200);
     }
 
     ngOnDestroy() {
@@ -160,7 +184,10 @@ export class AppMenuComponent implements OnInit, OnDestroy {
     async logout(): Promise<void> {
         await this.push.unregisterFromEngine();
         await this.auth.signOut();
+        // El aviso de "Alertas de órdenes" es por equipo: no vuelve a salir en cada inicio de sesión
+        const notifShown = localStorage.getItem('piwi_notif_onboarding_shown');
         localStorage.clear();
+        if (notifShown) localStorage.setItem('piwi_notif_onboarding_shown', notifShown);
         try {
             this.menuService.deleteContentFileAgentStore().subscribe((resp) => {
                 if (!resp.success) {

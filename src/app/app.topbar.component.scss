@@ -40,8 +40,15 @@ $danger-red: #ff5252;
 .logo-image{
   margin: 0 auto;
    @media (max-width: 991px){
-    margin-left: 0;
+    // celular: el logo va a la derecha (el menú lateral queda a la izquierda)
+    order: 10;
+    margin: 0 0 0 auto;
    }
+}
+@media (max-width: 991px){
+  .layout-topbar .layout-topbar-wrapper .layout-topbar-left .sidebar-menu-button {
+    margin-left: 0;
+  }
 }
 .image-container {
   height: 61px;

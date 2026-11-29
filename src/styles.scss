@@ -28,6 +28,62 @@ body {
 .layout-topbar {
     top: env(safe-area-inset-top) !important;
 }
+/* Franja detrás del status bar del mismo gris que la topbar (si no, se ve el verde del body encima de la barra gris). */
+.layout-topbar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: env(safe-area-inset-top);
+    background-color: #2D2D2D;
+}
+
+/* Menú lateral en celular: por encima de TODO (también de la topbar, z-index 998) y su fondo oscuro cubre la
+   pantalla completa. Antes la máscara (997) quedaba debajo de la topbar y la topbar seguía viéndose encima.
+   El contenido del menú empieza debajo del status bar y termina encima de la barra de inicio. */
+@media (max-width: 991px) {
+    /* El tema lo ponía en top:75px con alto 100%: se salía 75px por abajo (Cerrar sesión y la versión quedaban fuera)
+       y dejaba un hueco arriba. Ahora: de arriba a abajo, tiendas fijas arriba y el resto con scroll. */
+    .layout-wrapper .layout-sidebar {
+        z-index: 1100 !important;
+        top: 0 !important;
+        height: 100% !important;
+        padding-top: env(safe-area-inset-top);
+        padding-bottom: env(safe-area-inset-bottom);
+        box-sizing: border-box;
+        display: flex !important;
+        flex-direction: column;
+    }
+    .layout-wrapper .layout-sidebar .layout-menu-container {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+    .layout-wrapper .layout-sidebar .layout-menu {
+        padding-bottom: 4px !important;
+    }
+    /* El logo grande de fondo tapaba "Cerrar sesión" */
+    .layout-wrapper .layout-sidebar .sidebar-bg-logo {
+        display: none !important;
+    }
+    .layout-main-mask {
+        z-index: 1050 !important;
+    }
+}
+
+/* Modales (p-dialog): que no se metan debajo del status bar ni de la barra de inicio del iPhone.
+   El fondo oscuro sigue cubriendo toda la pantalla; solo el área donde se centra el modal se achica. */
+.p-dialog-mask {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    box-sizing: border-box;
+}
+.p-dialog-mask .p-dialog {
+    max-height: 100% !important;
+}
 
 /* layout-main tiene padding-top:75px (= alto del topbar). Le sumamos el
    alto del status bar para que el contenido tampoco quede tapado. */

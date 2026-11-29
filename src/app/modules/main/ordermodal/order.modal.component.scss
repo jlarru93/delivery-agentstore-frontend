@@ -2392,3 +2392,114 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         }
     }
 }
+
+// ========== CELULAR: modal a pantalla completa ==========
+// Casi completo no servía: tapaba todo igual y dejaba un borde sin uso. El área segura (status bar y barra de inicio)
+// la respeta el padding de .p-dialog-mask en styles.scss, por eso alto 100% y no 100vh.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+
+        .p-dialog-header {
+            border-radius: 0 !important;
+        }
+    }
+}
+
+
+// ========== CHAT con el cliente ==========
+.orden-modal-chat {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.orden-chat-tab {
+    padding: 0 !important;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+// ========== CELULAR: el modal reparte su alto en columna (cabecera, pestañas, panel) ==========
+// Entre .orden-mobile-view y .orden-tabs-mobile está el elemento <p-tabview> de PrimeNG, que no tenía alto: la cadena de
+// height:100% se cortaba ahí, las pestañas crecían con su contenido y el modal (overflow:hidden) cortaba lo de abajo
+// (el campo del chat). Ahora cada nivel es flex en columna, incluido <p-tabview>, y el panel se queda con lo que sobra.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        display: flex !important;
+        flex-direction: column;
+
+        .p-dialog-header { flex-shrink: 0; }
+        .p-dialog-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+    .orden-modal-content.orden-mobile-view {
+        display: flex !important;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+    }
+    .orden-mobile-view > p-tabview {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+
+        .p-tabview-nav-container { flex-shrink: 0; }
+        .p-tabview-panels {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto !important;
+            position: relative;
+        }
+        .p-tabview-panel { height: 100%; }
+    }
+}
+
+// ========== CELULAR: barra de pestañas deslizable ==========
+// Con space-around, cuando las pestañas no entraban el sobrante se repartía a ambos lados: "Productos" quedaba cortada a
+// la izquierda, fuera del alcance del scroll. Ahora empiezan desde la izquierda y la barra se desliza de lado.
+// Si entran todas, se reparten el ancho (flex: 1 0 auto).
+@media (max-width: 768px) {
+    :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
+        .p-tabview-nav-content {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            &::-webkit-scrollbar { display: none; }
+        }
+        .p-tabview-nav {
+            justify-content: flex-start !important;
+            flex-wrap: nowrap;
+            min-width: 100%;
+            width: max-content;
+
+            li { flex: 1 0 auto; }
+        }
+        .p-tabview-nav-link {
+            justify-content: center;
+            white-space: nowrap;
+            padding: 0.9rem 0.85rem !important;
+        }
+    }
+}

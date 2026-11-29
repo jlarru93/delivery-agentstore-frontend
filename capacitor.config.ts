@@ -10,6 +10,12 @@ const config: CapacitorConfig = {
     iosScheme: "https",
   },
   plugins: {
+    // iOS: el teclado achica el WebView (como una app nativa) en vez de empujar toda la página: el chat y la cabecera
+    // del modal no se esconden al escribir. resizeOnFullScreen (solo Android) apagado: Android ya ajusta solo.
+    Keyboard: {
+      resize: "native",
+      resizeOnFullScreen: false,
+    },
     StatusBar: {
       style: "DARK",
       backgroundColor: "#398E3C",

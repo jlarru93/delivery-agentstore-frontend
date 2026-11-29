@@ -14,6 +14,7 @@ import { OrderResponse } from "../service/data/response";
 import { Subscription } from "rxjs";
 import { CaseWatchService } from "src/app/modules/support/case-watch.service";
 import { StoreCase } from "src/app/modules/support/support.models";
+import { Capacitor } from "@capacitor/core";
 
 
 @Component({
@@ -30,6 +31,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     @Input() visible: boolean = false;
     // Abrir directo en la incidencia del pedido (tocaron la etiqueta INCIDENCIA de la tarjeta)
     @Input() startOnCase: boolean = false;
+    /** Abrir directo en el chat (al tocar el aviso de un mensaje del cliente) */
+    @Input() startOnChat: boolean = false;
     @Output() visibleChange = new EventEmitter<boolean>();
     @Output() editOrder = new EventEmitter<OrderBean>();
 
@@ -55,6 +58,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     showMapView: boolean = false;
     // Vista "Incidencia": el caso de Piwi abierto en este pedido (app-case-thread)
     showCaseView: boolean = false;
+    showChatView: boolean = false;
     mobileTab: number = 0;
     
     // Tracking del motorizado
@@ -109,20 +113,65 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         return this.orderSelected?.store?.id ?? this.storeDataStorage?.id ?? null
     }
 
-    /** Índice de la pestaña "Incidencia" en celular: va al final */
+    /** Celular: el modal usa la vista por pestañas (mismo corte que el SCSS, 768px) */
+    get isMobile(): boolean {
+        return window.innerWidth <= 768;
+    }
+
+    /** "Imprimir comanda" solo en computadora: en la app y en el navegador del celular no imprime. */
+    get canPrint(): boolean {
+        return !Capacitor.isNativePlatform() && !this.isMobile;
+    }
+
+    /** Pestaña/botón "Productos": no en los pedidos Express (SendAndReciveStore), que no llevan productos */
+    get showProductsTab(): boolean {
+        return !this.orderSelected?.isCommerce();
+    }
+
+    /** Índice de la pestaña "Mapa" en celular (Productos, si está, va primero; luego Info) */
+    get mobileMapTab(): number {
+        return this.showProductsTab ? 2 : 1;
+    }
+
+    /** Índice de la pestaña "Chat" en celular: justo antes de Incidencia */
+    get mobileChatTab(): number {
+        return (this.showProductsTab ? 3 : 2) + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
+            + (this.storeDataStorage?.isEnableViewEvidence && this.orderSelected?.evidenceReceptionOrder ? 1 : 0)
+    }
+
+    /** Índice de la pestaña "Incidencia" en celular: va al final (después del Chat) */
     get mobileCaseTab(): number {
-        return 3 + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
+        return 1 + (this.showProductsTab ? 3 : 2) + (this.orderSelected?.addresses?.length >= 2 ? 1 : 0)
             + (this.storeDataStorage?.isEnableViewEvidence && this.orderSelected?.evidenceReceptionOrder ? 1 : 0)
     }
 
     showProducts() {
         this.showMapView = false
         this.showCaseView = false
+        this.showChatView = false
     }
 
     showCase() {
         this.showMapView = false
+        this.showChatView = false
         this.showCaseView = true
+    }
+
+    showChat() {
+        this.showMapView = false
+        this.showCaseView = false
+        this.showChatView = true
+    }
+
+    /** "Chat" o "Chat (2)" con los mensajes sin leer de la orden */
+    get chatTabLabel(): string {
+        const n = Number(this.orderSelected?.messagesNoReadTotal) || 0;
+        return n > 0 ? `Chat (${n})` : 'Chat';
+    }
+
+    /** El chat queda de solo lectura cuando el pedido terminó o se canceló */
+    get chatReadOnly(): boolean {
+        return ['done', 'cancel'].includes(this.orderSelected?.status ?? '');
     }
     ngOnInit(): void {
         this.storeDataStorage = JSON.parse(localStorage.getItem('storeBean'))
@@ -210,6 +259,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         this.motorizedTracking = null;
         this.showMapView = false;
         this.showCaseView = false;
+        this.showChatView = false;
         this.mobileTab = 0;
         this.stopTrackingPolling();
         if (this.leafletMap) {
@@ -315,6 +365,14 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             this.showCaseView = true;
             this.mobileTab = this.mobileCaseTab;
         }
+        // Aviso de un mensaje del cliente: abre en el chat
+        if (this.startOnChat) {
+            this.showMapView = false;
+            this.showCaseView = false;
+            this.showChatView = true;
+            this.mobileTab = this.mobileChatTab;
+        }
+        if (this.mobileTab > 0) this.revealSelectedTab();
         
         // Cargar Leaflet dinámicamente
         await this.loadLeaflet();
@@ -618,16 +676,27 @@ export class OrderModalComponent implements OnInit, OnDestroy {
 
     // Detectar cambio de tab en mobile
     onMobileTabChange(event: any): void {
-        // Tab 2 es "Mapa" (índice 0=Productos, 1=Info, 2=Mapa, 3=Resumen)
-        if (event.index === 2) {
+        this.revealSelectedTab();
+        // Orden: [Productos], Info, Mapa (si hay 2 direcciones), Resumen…
+        if (this.orderSelected?.addresses?.length >= 2 && event.index === this.mobileMapTab) {
             this.renderMobileMap();
         }
+    }
+
+    /** La barra de pestañas se desliza para mostrar entera la pestaña elegida (en celular no entran todas) */
+    private revealSelectedTab(): void {
+        setTimeout(() => {
+            const tab = document.querySelector('.orden-tabs-mobile .p-tabview-selected') as HTMLElement | null;
+            tab?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }, 50);
     }
 
     // Alternar vista mapa/productos
     toggleMapView() {
         this.showCaseView = false;
-        this.showMapView = !this.showMapView;
+        this.showChatView = false;
+        // Sin productos (Express) el mapa no se "apaga": no hay otra vista a la cual volver
+        this.showMapView = this.showProductsTab ? !this.showMapView : true;
         if (this.showMapView) {
             setTimeout(() => {
                 this.renderLeafletMap('order-map-desktop');
@@ -732,7 +801,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         if (this.orderSelected.status === 'open') {
             this.readyToDmAt = Math.max(0, this.readyToDmAt - 5);
         } else {
-            this.readyToDmMinutesAt = Math.max(0, this.readyToDmMinutesAt - 5);
+            // El tiempo de preparación solo se puede aumentar: no baja del que ya está guardado
+            this.readyToDmMinutesAt = Math.max(this.orderSelected?.readyToDmMinutesAt || 0, this.readyToDmMinutesAt - 5);
         }
     }
 
@@ -763,8 +833,9 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             }, (error) => {
                 this.messageService.add({
                     severity: 'error',
-                    summary: 'Error',
-                    detail: error.error.messages[0].message
+                    summary: 'No se pudo actualizar la hora',
+                    detail: error?.error?.messages?.[0]?.message || 'Intenta de nuevo en unos segundos.',
+                    life: 6000
                 });
                 this.loadingButtonUpdateTime = false
             })
@@ -773,7 +844,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             this.messageService.add({
                 severity: 'error',
                 summary: 'Error',
-                detail: 'El tiempo de preparacion debe ser mayor que el tiempo actual'
+                detail: `Solo puedes aumentar el tiempo de preparación: hoy está en ${item.readyToDmMinutesAt} min.`
             });
             this.loadingButtonUpdateTime = false
         }

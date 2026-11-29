@@ -55,6 +55,13 @@ public class PiwiFirebaseMessagingService extends FirebaseMessagingService {
             return;
         }
 
+        // ── ORDER_CHAT_MESSAGE: el cliente escribió en el chat del pedido (utils-backend) ──
+        // Notificación normal (sin la alarma de pedidos); al tocarla abre la orden en la pestaña Chat.
+        if ("ORDER_CHAT_MESSAGE".equals(type)) {
+            showChatNotification(title, body, orderUuid);
+            return;
+        }
+
         boolean isNewOrder = "NEW_ORDER".equals(type) || type == null;
         if (!isNewOrder) return;
 
@@ -127,6 +134,39 @@ public class PiwiFirebaseMessagingService extends FirebaseMessagingService {
 
         NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (nm != null) nm.notify(1002, builder.build());
+    }
+
+    private static final String CHAT_CHANNEL_ID = "piwi_chat";
+
+    private void showChatNotification(String title, String body, String orderUuid) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            NotificationChannel channel = new NotificationChannel(
+                    CHAT_CHANNEL_ID, "Mensajes de clientes", NotificationManager.IMPORTANCE_HIGH
+            );
+            NotificationManager nm = getSystemService(NotificationManager.class);
+            if (nm != null) nm.createNotificationChannel(channel);
+        }
+        Intent openIntent = new Intent(this, MainActivity.class);
+        openIntent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+        if (orderUuid != null) {
+            openIntent.putExtra("orderUuid", orderUuid);
+            openIntent.putExtra("openTab", "chat");
+        }
+        int requestCode = orderUuid != null ? orderUuid.hashCode() : 1003;
+        PendingIntent pendingIntent = PendingIntent.getActivity(
+                this, requestCode, openIntent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
+        );
+        NotificationCompat.Builder builder = new NotificationCompat.Builder(this, CHAT_CHANNEL_ID)
+                .setContentTitle(title != null ? title : "Nuevo mensaje del cliente")
+                .setContentText(body != null ? body : "Toca para ver el chat del pedido")
+                .setStyle(new NotificationCompat.BigTextStyle().bigText(body != null ? body : ""))
+                .setSmallIcon(android.R.drawable.ic_dialog_email)
+                .setContentIntent(pendingIntent)
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true);
+        NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+        if (nm != null) nm.notify(requestCode, builder.build());
     }
 
     private void showCaseNotification(String title, String body) {

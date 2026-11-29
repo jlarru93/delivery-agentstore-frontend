@@ -185,6 +185,11 @@ export class PushService {
           this.router.navigate(["/support"]);
           return;
         }
+        // Mensaje del cliente en el chat del pedido (utils-backend › chat): abre la orden en la pestaña Chat
+        if (data?.type === "ORDER_CHAT_MESSAGE" && data.orderUuid) {
+          this.router.navigate(["/main"], { queryParams: { order: data.orderUuid, tab: "chat" } });
+          return;
+        }
         if (data && data.orderUuid) {
           this.router.navigate(["/main"], {
             queryParams: { order: data.orderUuid },
@@ -268,14 +273,14 @@ export class PushService {
   async checkPendingOrder(): Promise<void> {
     if (!Capacitor.isNativePlatform()) return;
     try {
-      const { order } = await AlarmPlugin.getPendingOrderUuid();
+      const { order, tab } = await AlarmPlugin.getPendingOrderUuid() as { order?: string; tab?: string };
       if (!order) return;
 
-      console.log("[Push] Orden pendiente uuid:", order);
+      console.log("[Push] Orden pendiente uuid:", order, tab ?? "");
       await this.stopAlarm();
 
       this.router.navigate(["/main"], {
-        queryParams: { order: order },
+        queryParams: tab === "chat" ? { order, tab } : { order },
       });
     } catch (e) {
       console.error("[Push] checkPendingOrder error:", e);

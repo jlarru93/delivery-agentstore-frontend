@@ -1,80 +1,95 @@
 import { Injectable, NgZone } from '@angular/core';
-import { Capacitor, registerPlugin } from '@capacitor/core';
+import { Capacitor } from '@capacitor/core';
+import { App } from '@capacitor/app';
 import { BehaviorSubject } from 'rxjs';
-import { environment } from '../../../environments/environment';
 
-const AppInfoPlugin = registerPlugin<{
-  getVersionName(): Promise<{ versionName: string }>;
-}>('AppInfoPlugin');
+export type AppUpdateLevel = 'NONE' | 'OPTIONAL' | 'REQUIRED';
+
+export interface AppUpdateState {
+  level: AppUpdateLevel;
+  build: number;
+  minVersion: number;
+  latestVersion: number;
+  storeUrl: string;
+}
+
+// Parámetros de Firebase Remote Config, por plataforma (0 o vacío = desactivado). Se comparan con el NÚMERO DE BUILD
+// instalado: versionCode en Android, CFBundleVersion (el build de TestFlight, p. ej. 105) en iOS.
+//   android_min_version / ios_min_version       → por debajo: actualización OBLIGATORIA (no se puede cerrar)
+//   android_latest_version / ios_latest_version → por debajo: actualización OPCIONAL (botón "Después")
+//   android_store_url / ios_store_url           → ficha en la tienda (en iOS: https://apps.apple.com/app/id<Apple ID>)
+// El parámetro viejo "min_version" (versionName, solo Android) lo siguen leyendo las versiones anteriores: no borrarlo
+// de Remote Config mientras queden instaladas.
+const ANDROID_STORE_URL = 'https://play.google.com/store/apps/details?id=pe.piwi.agent';
+// "Después" en la opcional: se vuelve a mostrar pasado este tiempo
+const DISMISS_KEY = 'piwi_app_update_dismissed';
+const DISMISS_MS = 24 * 3600 * 1000;
+// Caché de Remote Config: 1 minuto, así un cambio en la consola llega casi al instante
+const FETCH_INTERVAL_S = 60;
+
+const NONE: AppUpdateState = { level: 'NONE', build: 0, minVersion: 0, latestVersion: 0, storeUrl: '' };
 
 @Injectable({ providedIn: 'root' })
 export class AppUpdateService {
 
-  readonly updateRequired$ = new BehaviorSubject<boolean>(false);
-
-  private readonly PLAY_STORE_URL =
-    'https://play.google.com/store/apps/details?id=pe.piwi.agent';
+  readonly state$ = new BehaviorSubject<AppUpdateState>(NONE);
 
   constructor(private ngZone: NgZone) {}
 
+  // Si algo falla (sin red, Remote Config caído, web) no se muestra nada: nunca bloquea por error.
   async checkForUpdate(): Promise<void> {
-    if (!Capacitor.isNativePlatform()) return;
-
+    const platform = Capacitor.getPlatform();
+    if (platform !== 'android' && platform !== 'ios') return;
     try {
+      const build = Number((await App.getInfo()).build);
+      if (!Number.isFinite(build) || build <= 0) return;
+
       const { FirebaseRemoteConfig } = await import('@capacitor-firebase/remote-config');
-
-      // fetchConfig acepta minimumFetchIntervalInSeconds directamente
-      // En prod: 3600s (1h de caché). En dev: 0 para siempre obtener valor fresco
-      const minimumFetchIntervalInSeconds = environment.production ? 3600 : 0;
-
-      await FirebaseRemoteConfig.fetchConfig({ minimumFetchIntervalInSeconds });
+      try {
+        await FirebaseRemoteConfig.fetchConfig({ minimumFetchIntervalInSeconds: FETCH_INTERVAL_S });
+      } catch (err) {
+        // sin red o limitado por Firebase: se sigue con el último valor descargado
+        console.warn('[Update] fetch falló, uso el último valor:', err);
+      }
       await FirebaseRemoteConfig.activate();
-      console.log('[Update] fetch + activate OK');
 
-      const { value: minVersion } = await FirebaseRemoteConfig.getString({
-        key: 'min_version'
-      });
-      console.log('[Update] min_version remota:', minVersion);
+      const num = async (key: string) => Number((await FirebaseRemoteConfig.getNumber({ key })).value) || 0;
+      const minVersion = await num(platform + '_min_version');
+      const latestVersion = await num(platform + '_latest_version');
+      const storeUrl = ((await FirebaseRemoteConfig.getString({ key: platform + '_store_url' })).value || '').trim()
+        || (platform === 'android' ? ANDROID_STORE_URL : '');
 
-      if (!minVersion) {
-        console.warn('[Update] min_version vacía');
-        return;
-      }
+      let level: AppUpdateLevel = 'NONE';
+      if (minVersion > 0 && build < minVersion) level = 'REQUIRED';
+      else if (latestVersion > 0 && build < latestVersion && !this.dismissedRecently(latestVersion)) level = 'OPTIONAL';
 
-      const { versionName } = await AppInfoPlugin.getVersionName();
-      console.log('[Update] versionName del APK:', versionName);
-
-      if (this.isOutdated(versionName, minVersion)) {
-        console.log('[Update] Actualización requerida — mostrando modal');
-        this.ngZone.run(() => {
-          this.updateRequired$.next(true);
-        });
-      } else {
-        console.log('[Update] App actualizada ✅');
-      }
+      console.log('[Update]', platform, JSON.stringify({ build, minVersion, latestVersion, level }));
+      this.ngZone.run(() => this.state$.next({ level, build, minVersion, latestVersion, storeUrl }));
     } catch (e) {
-      console.error('[Update] ERROR:', e);
+      console.warn('[Update] no se pudo revisar la versión:', e);
     }
   }
 
-  openPlayStore(): void {
-    window.open(this.PLAY_STORE_URL, '_system');
+  /** "Después" (solo en la opcional): no se vuelve a mostrar por 24 h para esa misma versión. */
+  dismiss(): void {
+    const s = this.state$.value;
+    if (s.level !== 'OPTIONAL') return;
+    try { localStorage.setItem(DISMISS_KEY, JSON.stringify({ latestVersion: s.latestVersion, at: Date.now() })); } catch { }
+    this.state$.next({ ...s, level: 'NONE' });
   }
 
-  private isOutdated(current: string, minimum: string): boolean {
-    const toNumbers = (v: string) =>
-      v.split('.').map(n => parseInt(n, 10) || 0);
+  openStore(): void {
+    const s = this.state$.value;
+    const url = s.storeUrl || (Capacitor.getPlatform() === 'android' ? ANDROID_STORE_URL : 'https://apps.apple.com');
+    window.open(url, '_system');
+  }
 
-    const cur = toNumbers(current);
-    const min = toNumbers(minimum);
-    const len = Math.max(cur.length, min.length);
-
-    for (let i = 0; i < len; i++) {
-      const c = cur[i] ?? 0;
-      const m = min[i] ?? 0;
-      if (c < m) return true;
-      if (c > m) return false;
+  private dismissedRecently(latestVersion: number): boolean {
+    try {
+      const d = JSON.parse(localStorage.getItem(DISMISS_KEY) || 'null');
+      return !!d && Number(d.latestVersion) === latestVersion && Date.now() - Number(d.at) < DISMISS_MS;
+    } catch {
+      return false;
     }
-    return false;
   }
 }
