@@ -372,6 +372,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
             this.showChatView = true;
             this.mobileTab = this.mobileChatTab;
         }
+        if (this.mobileTab > 0) this.revealSelectedTab();
         
         // Cargar Leaflet dinámicamente
         await this.loadLeaflet();
@@ -675,10 +676,19 @@ export class OrderModalComponent implements OnInit, OnDestroy {
 
     // Detectar cambio de tab en mobile
     onMobileTabChange(event: any): void {
+        this.revealSelectedTab();
         // Orden: [Productos], Info, Mapa (si hay 2 direcciones), Resumen…
         if (this.orderSelected?.addresses?.length >= 2 && event.index === this.mobileMapTab) {
             this.renderMobileMap();
         }
+    }
+
+    /** La barra de pestañas se desliza para mostrar entera la pestaña elegida (en celular no entran todas) */
+    private revealSelectedTab(): void {
+        setTimeout(() => {
+            const tab = document.querySelector('.orden-tabs-mobile .p-tabview-selected') as HTMLElement | null;
+            tab?.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }, 50);
     }
 
     // Alternar vista mapa/productos

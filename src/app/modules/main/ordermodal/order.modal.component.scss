@@ -2474,3 +2474,32 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         .p-tabview-panel { height: 100%; }
     }
 }
+
+// ========== CELULAR: barra de pestañas deslizable ==========
+// Con space-around, cuando las pestañas no entraban el sobrante se repartía a ambos lados: "Productos" quedaba cortada a
+// la izquierda, fuera del alcance del scroll. Ahora empiezan desde la izquierda y la barra se desliza de lado.
+// Si entran todas, se reparten el ancho (flex: 1 0 auto).
+@media (max-width: 768px) {
+    :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
+        .p-tabview-nav-content {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            &::-webkit-scrollbar { display: none; }
+        }
+        .p-tabview-nav {
+            justify-content: flex-start !important;
+            flex-wrap: nowrap;
+            min-width: 100%;
+            width: max-content;
+
+            li { flex: 1 0 auto; }
+        }
+        .p-tabview-nav-link {
+            justify-content: center;
+            white-space: nowrap;
+            padding: 0.9rem 0.85rem !important;
+        }
+    }
+}
