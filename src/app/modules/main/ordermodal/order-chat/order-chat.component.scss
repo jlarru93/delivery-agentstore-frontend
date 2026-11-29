@@ -44,6 +44,8 @@ $muted: #757575;
 }
 
 .ochat-msg {
+    // Mensaje nuevo: aparece subiendo suavemente (mismo efecto que la app de usuario)
+    animation: ochat-msg-in .25s ease-out both;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
@@ -156,4 +158,12 @@ $muted: #757575;
     color: $muted;
     border-top: 1px solid $border;
     background: $green-light;
+}
+
+@keyframes ochat-msg-in {
+    from { opacity: 0; transform: translateY(10px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .ochat-msg { animation: none; }
 }

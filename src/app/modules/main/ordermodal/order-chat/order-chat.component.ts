@@ -118,7 +118,7 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
                 const list = (resp?.data ?? []).map(r => ChatResponse.toBean(r));
                 this.merge(list);
                 this.loading = false;
-                this.scrollToEnd();
+                this.scrollToEnd(false);
                 this.markRead();
             },
             error: () => {
@@ -206,10 +206,14 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy {
         }
     }
 
-    private scrollToEnd(): void {
+    /** Mismo uuid = mismo elemento: solo el mensaje nuevo hace la animación de entrada */
+    trackByUuid(i: number, m: ChatBean): string | number { return m?.uuid ?? i; }
+
+    /** Al abrir: directo al último mensaje. Con un mensaje nuevo: desplazamiento suave (como la app de usuario). */
+    private scrollToEnd(smooth = true): void {
         setTimeout(() => {
             const el = this.scroll?.nativeElement;
-            if (el) el.scrollTop = el.scrollHeight;
+            if (el) el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
         }, 30);
     }
 }

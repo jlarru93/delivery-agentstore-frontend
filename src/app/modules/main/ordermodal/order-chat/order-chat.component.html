@@ -7,7 +7,7 @@
             <small>Escríbele al cliente si falta un producto, hay un cambio o necesitas confirmar algo.</small>
         </div>
 
-        <div *ngFor="let m of messages" class="ochat-msg" [class.mine]="isMine(m)"
+        <div *ngFor="let m of messages; trackBy: trackByUuid" class="ochat-msg" [class.mine]="isMine(m)"
              [class.driver]="m.user?.type === 'deliveryMan'" [class.piwi]="m.user?.type === 'adminZone'">
             <span class="ochat-author" *ngIf="!isMine(m)">{{ author(m) }}</span>
             <div class="ochat-bubble">{{ m.body }}</div>
