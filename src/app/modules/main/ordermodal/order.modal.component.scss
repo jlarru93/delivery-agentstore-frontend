@@ -2427,27 +2427,50 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
     flex-direction: column;
 }
 
-// ========== CELULAR: las pestañas ocupan justo el alto del modal ==========
-// Los paneles tenían calc(100% - 60px), pero la barra de pestañas mide más: lo de abajo (el campo del chat) quedaba
-// cortado. Dentro de la pestaña: barra arriba y el panel con lo que sobra (flex), sin números fijos.
-// (.orden-mobile-view sigue con height:100%: esa cadena de altos ya funcionaba.)
+// ========== CELULAR: el modal reparte su alto en columna (cabecera, pestañas, panel) ==========
+// Entre .orden-mobile-view y .orden-tabs-mobile está el elemento <p-tabview> de PrimeNG, que no tenía alto: la cadena de
+// height:100% se cortaba ahí, las pestañas crecían con su contenido y el modal (overflow:hidden) cortaba lo de abajo
+// (el campo del chat). Ahora cada nivel es flex en columna, incluido <p-tabview>, y el panel se queda con lo que sobra.
 @media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        display: flex !important;
+        flex-direction: column;
+
+        .p-dialog-header { flex-shrink: 0; }
+        .p-dialog-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+    .orden-modal-content.orden-mobile-view {
+        display: flex !important;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+    }
+    .orden-mobile-view > p-tabview {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
     :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
         display: flex;
         flex-direction: column;
-        height: 100%;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
 
-        .p-tabview-nav-container {
-            flex-shrink: 0;
-        }
+        .p-tabview-nav-container { flex-shrink: 0; }
         .p-tabview-panels {
             flex: 1 1 auto;
             min-height: 0;
             height: auto !important;
             position: relative;
         }
-        .p-tabview-panel {
-            height: 100%;
-        }
+        .p-tabview-panel { height: 100%; }
     }
 }

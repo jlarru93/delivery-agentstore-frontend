@@ -98,40 +98,43 @@ $muted: #757575;
     background: #FDECEA;
 }
 
+/* Barra de escribir: igual que la app de usuario (campo en píldora y botón circular verde) */
 .ochat-input {
+    flex-shrink: 0;
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     gap: 8px;
-    // sin env(safe-area-inset-bottom): el modal ya termina encima de la barra de inicio (padding de .p-dialog-mask)
-    padding: 6px 10px 8px;
-    border-top: 1px solid $border;
+    padding: 8px 10px;
+    border-top: 1px solid #EEEEEE;
     background: #fff;
 
     textarea {
         flex: 1;
-        resize: none;
+        min-width: 0;
+        height: 44px;
         max-height: 120px;
+        resize: none;
         border: 1px solid $border;
-        border-radius: 20px;
-        padding: 9px 14px;
+        border-radius: 22px;
+        padding: 11px 16px;
+        background: $gray-bg;
+        color: $text;
         font-family: inherit;
         font-size: 16px; // 16px: iOS no hace zoom al enfocar
-        line-height: 1.3;
+        line-height: 20px;
         outline: none;
+        -webkit-appearance: none;
+        transition: border-color .15s, background-color .15s;
 
-        &:focus { border-color: $green; }
+        &::placeholder { color: #9E9E9E; }
+        &:focus { border-color: $green; background: #fff; }
     }
-}
-
-// Teclado abierto: la barra de inicio queda tapada, no hace falta su margen (el campo queda pegado al teclado)
-.ochat.keyboard-open .ochat-input {
-    padding-bottom: 6px;
 }
 
 .ochat-send {
     flex-shrink: 0;
-    width: 42px;
-    height: 42px;
+    width: 44px;
+    height: 44px;
     border-radius: 50%;
     border: 0;
     background: $green;
@@ -139,9 +142,11 @@ $muted: #757575;
     display: grid;
     place-items: center;
     cursor: pointer;
+    transition: background-color .15s, transform .1s;
 
-    &:disabled { background: #BDBDBD; cursor: default; }
-    i { font-size: 16px; }
+    &:active:not(:disabled) { transform: scale(.92); }
+    &:disabled { background: #C8C8C8; cursor: default; }
+    i { font-size: 18px; margin-left: 2px; }
 }
 
 .ochat-closed {
