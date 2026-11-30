@@ -262,6 +262,11 @@
                     </div>
                 </div>
                 
+                <!-- COMPROBANTE A EMITIR (DESKTOP): debajo de los productos -->
+                <div class="orden-desktop-receipt" *ngIf="orderSelected.hasBillingInfo() && !showMapView && !showCaseView && !showChatView">
+                    <ng-container *ngTemplateOutlet="receiptTemplate"></ng-container>
+                </div>
+
                 <!-- RESUMEN FIJO (DESKTOP) -->
                 <div class="orden-modal-resumen-fijo" *ngIf="!orderSelected.hasNewRegime() || orderSelected.isSelfManaged">
                     <div class="orden-resumen-grid">
@@ -330,7 +335,12 @@
 
             <!-- COLUMNA INFO (40%) - DESKTOP -->
             <div class="orden-modal-info-col">
-                <ng-container *ngTemplateOutlet="infoTemplate"></ng-container>
+                <div class="orden-info-scroll">
+                    <ng-container *ngTemplateOutlet="infoTemplate; context: { desktop: true }"></ng-container>
+                </div>
+                <div class="orden-info-actions">
+                    <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
+                </div>
             </div>
         </div>
         
@@ -597,7 +607,8 @@
 </p-dialog>
 
 <!-- ==================== TEMPLATE REUTILIZABLE: INFO ==================== -->
-<ng-template #infoTemplate>
+<ng-template #infoTemplate let-desktop="desktop">
+    <div class="orden-info-pair">
     <!-- MÉTODO DE PAGO -->
     <div class="orden-info-card">
         <h4 class="orden-info-card-titulo">Método de Pago</h4>
@@ -620,14 +631,6 @@
                 (click)="openDialogScreenShoot()">
             </button>
         </div>
-    </div>
-    
-    <!-- CUPÓN APLICADO (si hay coupons) - Línea compacta -->
-    <div class="orden-cupon-line" *ngIf="orderSelected?.coupons?.length > 0">
-        <i class="pi pi-ticket"></i>
-        <span class="orden-cupon-code">{{orderSelected.coupons[0].code}}</span>
-        <span class="orden-cupon-descuento">-{{orderSelected.getCurrency()}}{{orderSelected.coupons[0].discount}}</span>
-        <span class="orden-cupon-mas" *ngIf="orderSelected.coupons.length > 1">(+{{orderSelected.coupons.length - 1}})</span>
     </div>
     
     <!-- CLIENTE -->
@@ -653,9 +656,19 @@
         </div>
     </div>
     
+    </div>
+
+    <!-- CUPÓN APLICADO (si hay coupons) - Línea compacta -->
+    <div class="orden-cupon-line" *ngIf="orderSelected?.coupons?.length > 0">
+        <i class="pi pi-ticket"></i>
+        <span class="orden-cupon-code">{{orderSelected.coupons[0].code}}</span>
+        <span class="orden-cupon-descuento">-{{orderSelected.getCurrency()}}{{orderSelected.coupons[0].discount}}</span>
+        <span class="orden-cupon-mas" *ngIf="orderSelected.coupons.length > 1">(+{{orderSelected.coupons.length - 1}})</span>
+    </div>
+    
     <!-- TIEMPO DE PREPARACIÓN (si status es 'open' y NO es programada o no tiene reservationAt) -->
     <div *ngIf="orderSelected.status=='open' && !(orderSelected.isOrderCalendar && orderSelected.reservationAt)" class="orden-info-card">
-        <h4 class="orden-info-card-titulo">Tiempo de Preparación ---</h4>
+        <h4 class="orden-info-card-titulo">Tiempo de Preparación</h4>
         <div class="orden-tiempo-prep">
             <div class="orden-tiempo-counter">
                 <button pButton pRipple type="button" icon="pi pi-minus" 
@@ -743,41 +756,8 @@
         </div>
     </div>
     
-    <!-- COMPROBANTE A EMITIR (facturación por sede, E4). No se llama "Comprobante de Pago": ese nombre ya es la foto del pago. -->
-    <div *ngIf="orderSelected.hasBillingInfo()" class="orden-info-card billing-card">
-        <h4 class="orden-info-card-titulo">Comprobante a emitir</h4>
-        <div class="billing-card__amounts">
-            <div>
-                <div class="billing-card__label">{{ orderSelected.billingPaidByPiwi() ? 'Piwi te transfiere' : 'Te paga el motorizado' }}</div>
-                <div class="billing-card__value">{{ orderSelected.billingReceivesAmountAndCurrency() }}</div>
-            </div>
-            <div>
-                <div class="billing-card__label">{{ orderSelected.isResale() ? 'Factura a Piwi' : 'Emite al cliente' }}</div>
-                <div class="billing-card__value strong">{{ orderSelected.billingIssueAmountAndCurrency() }}</div>
-            </div>
-        </div>
-        <ng-container *ngIf="orderSelected.isResale(); else clientData">
-            <div class="billing-card__type">FACTURA ELECTRÓNICA · a Piwi</div>
-            <div class="billing-card__kv">
-                <span>RUC</span><span>20613800663</span>
-                <span>Razón social</span><span>Piwi Soluciones SAC</span>
-                <span>Dirección</span><span>Jr. Alfonso Ugarte 139A, Yarinacocha, Pucallpa, Coronel Portillo, Ucayali</span>
-                <span>Correo</span><span>administracion&#64;piwi.pe</span>
-            </div>
-            <div class="billing-card__note">Solo productos, sin delivery. No entregues comprobante al cliente: Piwi le envía el suyo.</div>
-        </ng-container>
-        <ng-template #clientData>
-            <div class="billing-card__type">{{ orderSelected.billingLabel() }} ELECTRÓNICA</div>
-            <div class="billing-card__kv" *ngIf="!orderSelected.billing.generic">
-                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'RUC' : orderSelected.billing.idType === 'NATIONAL_ID' ? 'DNI' : orderSelected.billing.idType === 'FOREIGN_ID' ? 'CE' : 'Pasaporte' }}</span><span>{{ orderSelected.billing.idNumber }}</span>
-                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'Razón social' : 'Nombre' }}</span><span>{{ orderSelected.billing.name }}</span>
-                <ng-container *ngIf="orderSelected.billing.address"><span>Dirección</span><span>{{ orderSelected.billing.address }}</span></ng-container>
-                <ng-container *ngIf="orderSelected.billing.email"><span>Correo</span><span>{{ orderSelected.billing.email }}</span></ng-container>
-            </div>
-            <div class="billing-card__note" *ngIf="orderSelected.billing.generic">Cliente genérico: el pedido no trae datos del cliente. Igual debes emitir el comprobante, como manda la ley.</div>
-            <div class="billing-card__note" *ngIf="orderSelected.hasNewRegime()">Solo productos. El delivery lo emite Piwi.</div>
-        </ng-template>
-    </div>
+    <!-- COMPROBANTE A EMITIR: en escritorio va en la columna de productos (todo lo de plata junto) -->
+    <ng-container *ngIf="!desktop"><ng-container *ngTemplateOutlet="receiptTemplate"></ng-container></ng-container>
 
     <!-- REPARTIDOR ASIGNADO -->
     <div *ngIf="orderSelected.deliveryMan" class="orden-info-card">
@@ -900,8 +880,52 @@
     </div>
 
 
+    <!-- BOTONES DE ACCIÓN: en escritorio quedan fijos al pie de la columna -->
+    <ng-container *ngIf="!desktop"><ng-container *ngTemplateOutlet="actionsTemplate"></ng-container></ng-container>
+</ng-template>
+
+<!-- Comprobante a emitir (facturación por sede, E4) -->
+<ng-template #receiptTemplate>
+    <!-- COMPROBANTE A EMITIR (facturación por sede, E4). No se llama "Comprobante de Pago": ese nombre ya es la foto del pago. -->
+    <div *ngIf="orderSelected.hasBillingInfo()" class="orden-info-card billing-card">
+        <h4 class="orden-info-card-titulo">Comprobante a emitir</h4>
+        <div class="billing-card__amounts">
+            <div>
+                <div class="billing-card__label">{{ orderSelected.billingPaidByPiwi() ? 'Piwi te transfiere' : 'Te paga el motorizado' }}</div>
+                <div class="billing-card__value">{{ orderSelected.billingReceivesAmountAndCurrency() }}</div>
+            </div>
+            <div>
+                <div class="billing-card__label">{{ orderSelected.isResale() ? 'Factura a Piwi' : 'Emite al cliente' }}</div>
+                <div class="billing-card__value strong">{{ orderSelected.billingIssueAmountAndCurrency() }}</div>
+            </div>
+        </div>
+        <ng-container *ngIf="orderSelected.isResale(); else clientData">
+            <div class="billing-card__type">FACTURA ELECTRÓNICA · a Piwi</div>
+            <div class="billing-card__kv">
+                <span>RUC</span><span>20613800663</span>
+                <span>Razón social</span><span>Piwi Soluciones SAC</span>
+                <span>Dirección</span><span>Jr. Alfonso Ugarte 139A, Yarinacocha, Pucallpa, Coronel Portillo, Ucayali</span>
+                <span>Correo</span><span>administracion&#64;piwi.pe</span>
+            </div>
+            <div class="billing-card__note">Solo productos, sin delivery. No entregues comprobante al cliente: Piwi le envía el suyo.</div>
+        </ng-container>
+        <ng-template #clientData>
+            <div class="billing-card__type">{{ orderSelected.billingLabel() }} ELECTRÓNICA</div>
+            <div class="billing-card__kv" *ngIf="!orderSelected.billing.generic">
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'RUC' : orderSelected.billing.idType === 'NATIONAL_ID' ? 'DNI' : orderSelected.billing.idType === 'FOREIGN_ID' ? 'CE' : 'Pasaporte' }}</span><span>{{ orderSelected.billing.idNumber }}</span>
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'Razón social' : 'Nombre' }}</span><span>{{ orderSelected.billing.name }}</span>
+                <ng-container *ngIf="orderSelected.billing.address"><span>Dirección</span><span>{{ orderSelected.billing.address }}</span></ng-container>
+                <ng-container *ngIf="orderSelected.billing.email"><span>Correo</span><span>{{ orderSelected.billing.email }}</span></ng-container>
+            </div>
+            <div class="billing-card__note" *ngIf="orderSelected.billing.generic">Cliente genérico: el pedido no trae datos del cliente. Igual debes emitir el comprobante, como manda la ley.</div>
+            <div class="billing-card__note" *ngIf="orderSelected.hasNewRegime()">Solo productos. El delivery lo emite Piwi.</div>
+        </ng-template>
+    </div>
+</ng-template>
+
+<!-- Botones de acción de la orden -->
+<ng-template #actionsTemplate>
     <!-- ==================== BOTONES DE ACCIÓN ==================== -->
-    <!-- Agregar al final del template #infoTemplate, antes del cierre -->
 
     <div class="orden-botones-accion">
         
@@ -974,7 +998,6 @@
             <span>No hay acciones disponibles para esta orden</span>
         </div>
     </div>
-
 </ng-template>
 
 <!-- DIALOG SCREENSHOT -->

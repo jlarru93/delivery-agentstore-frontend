@@ -2512,3 +2512,48 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
 .billing-card__type { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #398E3C; margin-bottom: 6px; }
 .billing-card__kv { display: grid; grid-template-columns: 96px 1fr; gap: 4px 8px; font-size: 13px; > span:nth-child(odd) { color: #757575; } }
 .billing-card__note { font-size: 12px; color: #616161; margin-top: 8px; }
+
+
+/* ========== ESCRITORIO REORDENADO ==========
+   Izquierda: productos + comprobante a emitir (todo lo de plata junto).
+   Derecha: datos y estado con scroll; botones de acción fijos al pie (siempre visibles). */
+.orden-info-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    > .orden-info-card { margin-bottom: 0; min-width: 0; }
+}
+
+@media (min-width: 769px) {
+    .orden-modal-content.orden-desktop-view { grid-template-columns: minmax(0, 58fr) minmax(360px, 42fr); }
+    .orden-modal-info-col {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0;
+    }
+    .orden-info-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 1rem;
+        .orden-info-card { min-width: 0; overflow-wrap: anywhere; }
+    }
+    .orden-info-actions {
+        flex: none;
+        border-top: 1px solid $orden-surface-border;
+        background: white;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+        .orden-botones-accion { margin: 0; border-radius: 0; box-shadow: none; padding: 0.75rem 1rem; }
+    }
+    .orden-desktop-receipt {
+        flex: none;
+        max-height: 40%;
+        overflow-y: auto;
+        padding: 0 1rem 0.75rem;
+        border-top: 1px solid $orden-surface-border;
+        background: white;
+        .billing-card { margin: 0.75rem 0 0; }
+    }
+}
