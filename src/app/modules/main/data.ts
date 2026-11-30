@@ -71,6 +71,8 @@ export class PriceBean {
     value: number
     priceToStore?: number
     commerce?: number
+    /** Facturación por sede (E4): mostrar el precio que paga el cliente (productPriceWithDiscount). */
+    preferClientPrice?: boolean
     id?: number
     currencyId?: number
 
@@ -82,6 +84,7 @@ export class PriceBean {
     // price.priceToStore > 0 (lo que recibe ya descontada la comisión PIWI),
     // se usa ese. Si no, se cae al precio del cliente — sin etiquetas.
     getDisplayValue(): number {
+        if (this.preferClientPrice) return this.value
         return this.priceToStore !== undefined && this.priceToStore !== null && this.priceToStore > 0
             ? this.priceToStore
             : this.value
@@ -260,6 +263,17 @@ export class DeliveryPriceMongoBean {
     duration?: number
 }
 
+/** Copia de delivery.order_billing para mostrar (Mongo). Valores neutros de país; Ej. Perú: TAX_ID = RUC. */
+export interface OrderBillingBean {
+    receiptType: 'RECEIPT' | 'INVOICE'
+    generic: boolean
+    idType?: string
+    idNumber?: string
+    name?: string
+    address?: string | null
+    email?: string | null
+    regime: 'STORE_FULL' | 'PRODUCTS_ONLY' | 'RESALE' | null
+}
 export class OrderBean {
     id?: number
     uuid?: string
@@ -300,6 +314,8 @@ export class OrderBean {
     productPriceWithDiscount?:number
     priceToStore?:number
     piwiPaysStore?:number
+    /** Facturación por sede: comprobante que el comercio debe emitir (copia de Mongo, solo para mostrar). */
+    billing?: OrderBillingBean | null
     commissionPaymentGatewayProduct?:number
     commissionPaymentGatewayTotal?:number
     storeAbsorbsPaymentGateway?:number
@@ -387,6 +403,35 @@ export class OrderBean {
     //   no debe ver lo que paga el cliente (incluye comisión PIWI / delivery).
     // - commerce (SendAndReciveStore): el total que paga el cliente, como antes.
     // Si priceToStore no viene o es 0, cae al comportamiento previo para no mostrar S/0.
+    // ===== Facturación por sede (E4): tarjeta "Comprobante a emitir" =====
+    /** Solo órdenes de la app con régimen nuevo llevan la tarjeta y la etiqueta. */
+    hasBillingInfo(): boolean {
+        return this.type === 'traditional' && !!this.billing
+    }
+    isResale(): boolean { return this.billing?.regime === 'RESALE' }
+    /** Régimen nuevo (solo productos o reventa): aquí cambia lo que ve el comercio (E4, E5). */
+    hasNewRegime(): boolean { return !!this.billing?.regime && this.billing.regime !== 'STORE_FULL' }
+    /** Etiqueta de la cartilla: reventa = FACTURA (a Piwi); si no, la que eligió el cliente. */
+    billingLabel(): string {
+        if (!this.billing) return ''
+        if (this.isResale()) return 'FACTURA'
+        return this.billing.receiptType === 'INVOICE' ? 'FACTURA' : 'BOLETA'
+    }
+    /** Monto que el comercio emite: productos con descuento al cliente, o priceToStore a Piwi en reventa. */
+    billingIssueAmount(): number {
+        return this.isResale() ? (this.priceToStore ?? 0) : (this.productPriceWithDiscount ?? 0)
+    }
+    billingIssueAmountAndCurrency(): string { return "" + this.getCurrency() + formatCurrency(this.billingIssueAmount()) }
+    /** Pago con tarjeta o botón: Piwi transfiere; efectivo: le paga el motorizado. */
+    billingPaidByPiwi(): boolean {
+        const t = this.payment?.method?.type
+        return !!t && t !== 'CASH'
+    }
+    billingReceivesAmountAndCurrency(): string {
+        const v = this.billingPaidByPiwi() ? (this.piwiPaysStore ?? this.priceToStore ?? 0) : (this.priceToStore ?? 0)
+        return "" + this.getCurrency() + formatCurrency(v)
+    }
+
     getCartillaTotalAndCurrency(): string {
         if (this.type === 'traditional' && this.priceToStore && this.priceToStore > 0) {
             return "" + this.getCurrency() + formatCurrency(this.priceToStore);

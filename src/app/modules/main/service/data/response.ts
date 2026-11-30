@@ -490,6 +490,14 @@ export class OrderResponse {
         bean.productPriceWithDiscount = self.productPriceWithDiscount
         bean.priceToStore = self.priceToStore
         bean.piwiPaysStore = self.piwiPaysStore
+        // Facturación por sede: solo para mostrar. Con billing, el POS muestra el precio que paga el cliente (E4).
+        bean.billing = (self as any).billing ?? null
+        if (bean.billing && bean.billing.regime && bean.billing.regime !== 'STORE_FULL') {
+            for (const p of bean.products ?? []) {
+                if (p.price) p.price.preferClientPrice = true
+                for (const o of p.options ?? []) for (const so of o.subOptions ?? []) if (so.price) so.price.preferClientPrice = true
+            }
+        }
         bean.commissionPaymentGatewayProduct = self.commissionPaymentGatewayProduct
         bean.commissionPaymentGatewayTotal = self.commissionPaymentGatewayTotal
         bean.storeAbsorbsPaymentGateway = self.storeAbsorbsPaymentGateway

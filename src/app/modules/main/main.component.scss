@@ -829,3 +829,7 @@ p{
   font-weight: 700;
   letter-spacing: .03em;
 }
+
+/* Facturación por sede: etiqueta BOLETA / FACTURA en la cartilla (el monto no cambia) */
+.billing-tag { font-size: 10px; font-weight: 800; letter-spacing: .04em; padding: 2px 7px; border-radius: 6px; background: #E8F5E9; color: #398E3C; margin-right: 6px; }
+.billing-tag.invoice { background: #FFF8E1; color: #8D6E00; }

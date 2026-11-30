@@ -263,7 +263,7 @@
                 </div>
                 
                 <!-- RESUMEN FIJO (DESKTOP) -->
-                <div class="orden-modal-resumen-fijo">
+                <div class="orden-modal-resumen-fijo" *ngIf="!orderSelected.hasNewRegime() || orderSelected.isSelfManaged">
                     <div class="orden-resumen-grid">
                         <div class="orden-resumen-item">
                             <div class="orden-resumen-item-label">Piwi Coins</div>
@@ -479,7 +479,8 @@
                 </p-tabPanel>
                 
                 <!-- TAB 3: RESUMEN -->
-                <p-tabPanel header="Resumen">
+                <!-- Resumen: con régimen nuevo solo se ve si la orden es autogestionada (E5) -->
+                <p-tabPanel header="Resumen" *ngIf="!orderSelected.hasNewRegime() || orderSelected.isSelfManaged">
                     <div class="orden-mobile-tab-content">
                         <div class="orden-resumen-grid-mobile">
                             <div class="orden-resumen-item">
@@ -742,6 +743,42 @@
         </div>
     </div>
     
+    <!-- COMPROBANTE A EMITIR (facturación por sede, E4). No se llama "Comprobante de Pago": ese nombre ya es la foto del pago. -->
+    <div *ngIf="orderSelected.hasBillingInfo()" class="orden-info-card billing-card">
+        <h4 class="orden-info-card-titulo">Comprobante a emitir</h4>
+        <div class="billing-card__amounts">
+            <div>
+                <div class="billing-card__label">{{ orderSelected.billingPaidByPiwi() ? 'Piwi te transfiere' : 'Te paga el motorizado' }}</div>
+                <div class="billing-card__value">{{ orderSelected.billingReceivesAmountAndCurrency() }}</div>
+            </div>
+            <div>
+                <div class="billing-card__label">{{ orderSelected.isResale() ? 'Factura a Piwi' : 'Emite al cliente' }}</div>
+                <div class="billing-card__value strong">{{ orderSelected.billingIssueAmountAndCurrency() }}</div>
+            </div>
+        </div>
+        <ng-container *ngIf="orderSelected.isResale(); else clientData">
+            <div class="billing-card__type">FACTURA ELECTRÓNICA · a Piwi</div>
+            <div class="billing-card__kv">
+                <span>RUC</span><span>20613800663</span>
+                <span>Razón social</span><span>Piwi Soluciones SAC</span>
+                <span>Dirección</span><span>Jr. Alfonso Ugarte 139A, Yarinacocha, Pucallpa, Coronel Portillo, Ucayali</span>
+                <span>Correo</span><span>administracion&#64;piwi.pe</span>
+            </div>
+            <div class="billing-card__note">Solo productos, sin delivery. No entregues comprobante al cliente: Piwi le envía el suyo.</div>
+        </ng-container>
+        <ng-template #clientData>
+            <div class="billing-card__type">{{ orderSelected.billingLabel() }} ELECTRÓNICA</div>
+            <div class="billing-card__kv" *ngIf="!orderSelected.billing.generic">
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'RUC' : orderSelected.billing.idType === 'NATIONAL_ID' ? 'DNI' : orderSelected.billing.idType === 'FOREIGN_ID' ? 'CE' : 'Pasaporte' }}</span><span>{{ orderSelected.billing.idNumber }}</span>
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'Razón social' : 'Nombre' }}</span><span>{{ orderSelected.billing.name }}</span>
+                <ng-container *ngIf="orderSelected.billing.address"><span>Dirección</span><span>{{ orderSelected.billing.address }}</span></ng-container>
+                <ng-container *ngIf="orderSelected.billing.email"><span>Correo</span><span>{{ orderSelected.billing.email }}</span></ng-container>
+            </div>
+            <div class="billing-card__note" *ngIf="orderSelected.billing.generic">Cliente genérico: el pedido no trae datos del cliente. Igual debes emitir el comprobante, como manda la ley.</div>
+            <div class="billing-card__note" *ngIf="orderSelected.hasNewRegime()">Solo productos. El delivery lo emite Piwi.</div>
+        </ng-template>
+    </div>
+
     <!-- REPARTIDOR ASIGNADO -->
     <div *ngIf="orderSelected.deliveryMan" class="orden-info-card">
         <h4 class="orden-info-card-titulo">Repartidor Asignado</h4>

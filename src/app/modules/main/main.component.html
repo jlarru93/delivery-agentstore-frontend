@@ -46,6 +46,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -184,6 +185,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -341,6 +343,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -487,6 +490,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -620,6 +624,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
