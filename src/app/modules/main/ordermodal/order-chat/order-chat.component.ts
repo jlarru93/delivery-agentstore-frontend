@@ -117,7 +117,9 @@ export class OrderChatComponent implements OnInit, OnChanges, OnDestroy, AfterVi
         this.orderRepository.openChatUuid = this.orderUuid;
         this.orderRepository.markChatRead(this.orderUuid);
         const pending = this.messages
-            .filter(m => !this.isMine(m) && !(m.readUser ?? []).some(r => Number(r.id) === this.myId))
+            // "Ya lo leí" = este agente del POS (id y tipo): un cliente o motorizado con el mismo id no cuenta
+            .filter(m => !this.isMine(m) && !(m.readUser ?? []).some(r => Number(r.id) === this.myId
+                && (r.type === 'agentStore' || r.type === 'agent-store')))
             .map(m => ({ uuidMessage: m.uuid, uuidOrder: m.uuidOrder }));
         if (!pending.length) return;
         this.chatService.readMessages(pending as any).subscribe({ error: () => { /* se reintenta al volver a abrir */ } });
