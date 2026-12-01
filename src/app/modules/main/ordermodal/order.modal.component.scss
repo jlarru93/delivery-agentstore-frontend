@@ -2547,13 +2547,4 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
         .orden-botones-accion { margin: 0; border-radius: 0; box-shadow: none; padding: 0.75rem 1rem; }
     }
-    .orden-desktop-receipt {
-        flex: none;
-        max-height: 40%;
-        overflow-y: auto;
-        padding: 0 1rem 0.75rem;
-        border-top: 1px solid $orden-surface-border;
-        background: white;
-        .billing-card { margin: 0.75rem 0 0; }
-    }
 }
