@@ -771,6 +771,9 @@
         </div>
     </div>
     
+    <!-- Mientras busca repartidor: "Buscando repartidor" y "Tiempo de preparación" en la misma fila.
+         Con repartidor asignado, su tarjeta ocupa todo el ancho y el tiempo ya no sale. -->
+    <div class="orden-info-pair orden-driver-row">
     <!-- BUSCANDO REPARTIDOR -->
     <div *ngIf="orderSelected.status != 'open' && !orderSelected.deliveryMan" 
          class="orden-info-card">
@@ -790,7 +793,7 @@
     <div *ngIf="((orderSelected.status=='preparingOrder' && !orderSelected.deliveryMan) || 
                 (orderSelected.status=='orderReady' && !orderSelected.deliveryMan)) 
                 && !(orderSelected.isOrderCalendar && orderSelected.reservationAt)" 
-         class="orden-info-card">
+         class="orden-info-card orden-tiempo-card">
         <h4 class="orden-info-card-titulo">Tiempo de Preparación</h4>
         <div class="orden-tiempo-prep">
             <div class="orden-tiempo-counter">
@@ -812,6 +815,8 @@
                     *ngIf="orderSelected.status=='preparingOrder' || orderSelected.status=='orderReady'">
             </button>
         </div>
+    </div>
+
     </div>
 
     <!-- EDITAR FECHA/HORA (otros estados - orden PROGRAMADA) -->
