@@ -417,9 +417,16 @@ export class OrderBean {
         if (this.isResale()) return 'FACTURA'
         return this.billing.receiptType === 'INVOICE' ? 'FACTURA' : 'BOLETA'
     }
-    /** Monto que el comercio emite: productos con descuento al cliente, o priceToStore a Piwi en reventa. */
+    /**
+     * Monto del comprobante del comercio:
+     *  - Reventa: lo que le factura a Piwi (priceToStore).
+     *  - Solo productos: los productos con descuento (el delivery lo emite Piwi).
+     *  - Actual (o régimen vacío en órdenes antiguas): el total de la orden, productos + delivery (sin propina).
+     */
     billingIssueAmount(): number {
-        return this.isResale() ? (this.priceToStore ?? 0) : (this.productPriceWithDiscount ?? 0)
+        if (this.isResale()) return this.priceToStore ?? 0
+        if (this.hasNewRegime()) return this.productPriceWithDiscount ?? 0
+        return (this.productPriceWithDiscount ?? 0) + (this.deliveryPriceWithDiscount ?? 0)
     }
     billingIssueAmountAndCurrency(): string { return "" + this.getCurrency() + formatCurrency(this.billingIssueAmount()) }
     /** Pago con tarjeta o botón: Piwi transfiere; efectivo: le paga el motorizado. */

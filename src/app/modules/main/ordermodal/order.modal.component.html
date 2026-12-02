@@ -919,6 +919,7 @@
             </div>
             <div class="billing-card__note" *ngIf="orderSelected.billing.generic">Cliente genérico: el pedido no trae datos del cliente. Igual debes emitir el comprobante, como manda la ley.</div>
             <div class="billing-card__note" *ngIf="orderSelected.hasNewRegime()">Solo productos. El delivery lo emite Piwi.</div>
+            <div class="billing-card__note" *ngIf="!orderSelected.hasNewRegime()">Por el total de la orden: productos y delivery.</div>
         </ng-template>
     </div>
 </ng-template>
