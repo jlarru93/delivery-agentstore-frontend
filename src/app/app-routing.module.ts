@@ -106,6 +106,8 @@ const routes: Routes = [
     { path: 'notfound', component: AppNotfoundComponent },
     { path: 'print', component: PrintTemplateComponent },
     { path: 'login', component: SignInComponent, canActivate: [IsNotAuthenticated]}, 
+    // Registro de comercios dentro del POS (Apple guía 4): mismo formulario y endpoint que piwi.pe/#/comercios/registro
+    { path: 'registro', loadChildren: () => import('./login/merchant-signup/merchant-signup.module').then(m => m.MerchantSignupModule) },
     { path: '**', redirectTo: '/notfound' }
 ]
 @NgModule({
