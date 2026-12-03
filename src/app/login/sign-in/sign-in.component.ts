@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { Browser } from '@capacitor/browser';
+import { Capacitor } from '@capacitor/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MessageService } from 'primeng/api';
 import { AuthService } from 'src/app/utils/auth.service';
@@ -124,11 +126,16 @@ export class SignInComponent {
 
   /**
    * Abre el form público de registro de comercios — Apple Guideline 3.2.
-   * En Capacitor `window.open(_, '_blank')` delega al navegador del sistema
-   * (Safari en iOS, Chrome en Android), que es lo que Apple espera ver.
+   * En el celular se abre DENTRO de la app con el visor de Safari (SFSafariViewController en iOS,
+   * Custom Tabs en Android): Apple rechazó (guía 4) que el registro mandara al navegador del sistema.
    */
-  openRegister(): void {
-    window.open('https://piwi.pe/#/comercios/registro', '_blank');
+  async openRegister(): Promise<void> {
+    const url = 'https://piwi.pe/#/comercios/registro';
+    if (Capacitor.isNativePlatform()) {
+      await Browser.open({ url, presentationStyle: 'fullscreen' });
+      return;
+    }
+    window.open(url, '_blank');
   }
 
 }

@@ -7,6 +7,8 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { DividerModule } from 'primeng/divider';
 import { ToastModule } from 'primeng/toast';
+import { InputTextModule } from 'primeng/inputtext';
+import { InputTextareaModule } from 'primeng/inputtextarea';
 
 import { ProfileRoutingModule } from './profile-routing.module';
 import { ProfileComponent } from './profile.component';
@@ -21,7 +23,9 @@ import { ProfileComponent } from './profile.component';
     DividerModule,
     FormsModule,
     ProfileRoutingModule,
-    ToastModule
+    ToastModule,
+    InputTextModule,
+    InputTextareaModule
   ],
   providers: []
 })
