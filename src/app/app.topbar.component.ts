@@ -278,8 +278,18 @@ export class AppTopBarComponent implements OnInit, AfterViewInit, OnDestroy {
 
     // ==================== MÉTODOS DE TIENDAS/AGENTE ====================
 
+    // Si falla (al abrir la app en frío: red o sesión renovándose), se reintenta: sin las tiendas el POS no pide órdenes
+    // y la pantalla quedaba vacía hasta volver a entrar.
+    private lstAgentStoreRetries = 0;
+
     lstAgentStore() {
-        this.service.getStoreByIdAgent().subscribe((data) => {
+        this.service.getStoreByIdAgent().subscribe({ error: (err) => {
+            console.warn('[Topbar] no se pudieron leer las tiendas del agente', err?.status ?? err);
+            if (this.lstAgentStoreRetries++ < 6) {
+                setTimeout(() => this.lstAgentStore(), Math.min(2000 * this.lstAgentStoreRetries, 10000));
+            }
+        }, next: (data) => {
+            this.lstAgentStoreRetries = 0;
             this.selectStore = data.data.map(s => s.store_id);
             this.stores = data.data;
             console.log("this.stores", this.stores);
@@ -290,7 +300,7 @@ export class AppTopBarComponent implements OnInit, AfterViewInit, OnDestroy {
             this.dataShared.setStoreAviliable(this.stores);
             //this.setStoreToWindows();
             this.stores.forEach(s => this.processSubsCribeStore(s.store_id));
-        });
+        }});
     }
 
     setStoreId(store: Store, id: any, event: any) {
@@ -487,7 +497,10 @@ export class AppTopBarComponent implements OnInit, AfterViewInit, OnDestroy {
     async logout() {
         await this.push.unregisterFromEngine();
         await this.auth.signOut();
+        // El aviso de "Alertas de órdenes" es por equipo: no vuelve a salir en cada inicio de sesión
+        const notifShown = localStorage.getItem('piwi_notif_onboarding_shown');
         localStorage.clear();
+        if (notifShown) localStorage.setItem('piwi_notif_onboarding_shown', notifShown);
         try {
             this.service.deleteContentFileAgentStore().subscribe((resp) => {
                 if (!resp.success) {

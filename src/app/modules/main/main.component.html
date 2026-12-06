@@ -46,6 +46,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -70,17 +71,16 @@
                      <!-- DERECHA: Acciones -->
                      <div class="actions-row">
                         <!-- Chat -->
-                        <!--button class="icon-btn-compact chat" 
-                              (click)="toggleDisplayDiv(order); $event.stopPropagation()"
-                              pTooltip="Chat con cliente" 
-                              tooltipPosition="top">
+                        <button class="icon-btn-compact chat" *ngIf="order.messagesNoReadTotal > 0"
+                              (click)="openOrderDialog(order, false, true); $event.stopPropagation()"
+                              pTooltip="Mensajes sin leer" tooltipPosition="top" aria-label="Abrir chat">
                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#47AC34">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
                            </svg>
                            <span class="badge-notification" *ngIf="order.messagesNoReadTotal > 0">
                               {{order.messagesNoReadTotal}}
                            </span>
-                        </button-->
+                        </button>
 
                         <!-- WhatsApp -->
                         <button class="icon-btn-compact whatsapp" 
@@ -185,6 +185,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -229,17 +230,16 @@
                         </button>
 
                         <!-- Chat -->
-                        <!--button class="icon-btn-compact chat" 
-                              (click)="toggleDisplayDiv(order); $event.stopPropagation()"
-                              pTooltip="Chat con cliente" 
-                              tooltipPosition="top">
+                        <button class="icon-btn-compact chat" *ngIf="order.messagesNoReadTotal > 0"
+                              (click)="openOrderDialog(order, false, true); $event.stopPropagation()"
+                              pTooltip="Mensajes sin leer" tooltipPosition="top" aria-label="Abrir chat">
                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#47AC34">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
                            </svg>
                            <span class="badge-notification" *ngIf="order.messagesNoReadTotal > 0">
                               {{order.messagesNoReadTotal}}
                            </span>
-                        </button-->
+                        </button>
 
                         <!-- WhatsApp -->
                         <button class="icon-btn-compact whatsapp" 
@@ -343,6 +343,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -376,17 +377,16 @@
                      <!-- DERECHA: Botones de Acción -->
                      <div class="actions-row">
                         <!-- Chat -->
-                        <!--button class="icon-btn-compact chat" 
-                              (click)="toggleDisplayDiv(order); $event.stopPropagation()"
-                              pTooltip="Chat con cliente" 
-                              tooltipPosition="top">
+                        <button class="icon-btn-compact chat" *ngIf="order.messagesNoReadTotal > 0"
+                              (click)="openOrderDialog(order, false, true); $event.stopPropagation()"
+                              pTooltip="Mensajes sin leer" tooltipPosition="top" aria-label="Abrir chat">
                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#47AC34">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
                            </svg>
                            <span class="badge-notification" *ngIf="order.messagesNoReadTotal > 0">
                               {{order.messagesNoReadTotal}}
                            </span>
-                        </button-->
+                        </button>
 
                         <!-- WhatsApp -->
                         <button class="icon-btn-compact whatsapp" 
@@ -490,6 +490,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -511,17 +512,16 @@
                      <!-- DERECHA: Botones de Acción -->
                      <div class="actions-row">
                         <!-- Chat -->
-                        <!--button class="icon-btn-compact chat" 
-                              (click)="toggleDisplayDiv(order); $event.stopPropagation()"
-                              pTooltip="Chat con cliente" 
-                              tooltipPosition="top">
+                        <button class="icon-btn-compact chat" *ngIf="order.messagesNoReadTotal > 0"
+                              (click)="openOrderDialog(order, false, true); $event.stopPropagation()"
+                              pTooltip="Mensajes sin leer" tooltipPosition="top" aria-label="Abrir chat">
                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#47AC34">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
                            </svg>
                            <span class="badge-notification" *ngIf="order.messagesNoReadTotal > 0">
                               {{order.messagesNoReadTotal}}
                            </span>
-                        </button-->
+                        </button>
 
                         <!-- WhatsApp -->
                         <button class="icon-btn-compact whatsapp" 
@@ -624,6 +624,7 @@
                      
                      <!-- DERECHA: Total + Método Pago -->
                      <div class="header-right-compact">
+                        <span class="billing-tag" *ngIf="order.hasBillingInfo()" [class.invoice]="order.billingLabel() === 'FACTURA'">{{ order.billingLabel() }}</span>
                         <ng-container *ngIf="order.shouldShowGatewayDiscount()">
                            <span class="total-compact-old">{{order.getPriceToStoreAndCurrency()}}</span>
                            <span class="total-compact-arrow">→</span>
@@ -645,17 +646,16 @@
                      <!-- DERECHA: Botones de Acción -->
                      <div class="actions-row">
                         <!-- Chat -->
-                        <!--button class="icon-btn-compact chat" 
-                              (click)="toggleDisplayDiv(order); $event.stopPropagation()"
-                              pTooltip="Chat con cliente" 
-                              tooltipPosition="top">
+                        <button class="icon-btn-compact chat" *ngIf="order.messagesNoReadTotal > 0"
+                              (click)="openOrderDialog(order, false, true); $event.stopPropagation()"
+                              pTooltip="Mensajes sin leer" tooltipPosition="top" aria-label="Abrir chat">
                            <svg width="16" height="16" viewBox="0 0 24 24" fill="#47AC34">
                               <path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/>
                            </svg>
                            <span class="badge-notification" *ngIf="order.messagesNoReadTotal > 0">
                               {{order.messagesNoReadTotal}}
                            </span>
-                        </button-->
+                        </button>
 
                         <!-- WhatsApp -->
                         <button class="icon-btn-compact whatsapp" 
@@ -706,5 +706,6 @@
 [orderSelected]="orderSelected"
 [(visible)]="displayOrder"
 [startOnCase]="openOnCase"
+[startOnChat]="openOnChat"
 (editOrder)="onEditOrder($event)"
 ></order-modal>

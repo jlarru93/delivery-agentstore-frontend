@@ -1,0 +1,4 @@
+source "https://rubygems.org"
+
+# Sin CocoaPods: el proyecto usa Swift Package Manager (CapApp-SPM).
+gem "fastlane", "~> 2.228"

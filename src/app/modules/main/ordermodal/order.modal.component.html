@@ -1,4 +1,5 @@
-<p-toast [baseZIndex]="1000"></p-toast>
+<!-- Por encima del modal (si no, los avisos quedan detrás de él) -->
+<p-toast [baseZIndex]="20000"></p-toast>
 <p-dialog 
     [(visible)]="visible" 
     (visibleChange)="onVisibleChange($event)"
@@ -30,8 +31,8 @@
                     tooltipPosition="bottom"
                     (click)="onEditOrder()">
                 </button>
-                <!-- Botón imprimir solo en desktop -->
-                <button 
+                <!-- Botón imprimir solo en desktop (en celular no imprime) -->
+                <button *ngIf="canPrint" 
                     pButton 
                     type="button" 
                     icon="pi pi-print" 
@@ -63,8 +64,8 @@
                 
                 <!-- TOGGLE PRODUCTOS / MAPA / INCIDENCIA -->
                 <div class="orden-view-toggle">
-                    <button class="toggle-btn" 
-                            [class.active]="!showMapView && !showCaseView" 
+                    <button class="toggle-btn" *ngIf="showProductsTab"
+                            [class.active]="!showMapView && !showCaseView && !showChatView" 
                             (click)="showProducts()">
                         <i class="pi pi-list"></i> Productos
                     </button>
@@ -72,6 +73,9 @@
                             [class.active]="showMapView" 
                             (click)="toggleMapView()">
                         <i class="pi pi-map"></i> Mapa
+                    </button>
+                    <button class="toggle-btn" [class.active]="showChatView" (click)="showChat()">
+                        <i class="pi pi-comments"></i> {{ chatTabLabel }}
                     </button>
                     <button class="toggle-btn toggle-case"
                             [class.active]="showCaseView" [class.needs-you]="caseNeedsYou"
@@ -81,6 +85,12 @@
                 </div>
 
                 <!-- VISTA INCIDENCIA: el caso de Piwi en este pedido (ver y responder sin salir) -->
+                <!-- VISTA CHAT: conversación con el cliente (y el motorizado) -->
+                <div class="orden-modal-chat" *ngIf="showChatView">
+                    <app-order-chat [orderUuid]="orderSelected?.uuid" [store]="orderSelected?.store"
+                                    [customerName]="orderSelected?.getClientName?.() || 'Cliente'" [readOnly]="chatReadOnly"></app-order-chat>
+                </div>
+
                 <div class="orden-modal-caso" *ngIf="showCaseView">
                     <app-order-cases [orderId]="orderSelected?.id" [storeId]="orderStoreId" [startCode]="orderCase?.code"></app-order-cases>
                 </div>
@@ -129,7 +139,7 @@
                 </div>
                 
                 <!-- VISTA PRODUCTOS -->
-                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView">
+                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView && !showChatView">
                     <button id="btnOnClicked" (click)="accordionFunction()" style="display: none;"></button>
                     
                     <!-- Mensaje si no hay productos -->
@@ -253,7 +263,7 @@
                 </div>
                 
                 <!-- RESUMEN FIJO (DESKTOP) -->
-                <div class="orden-modal-resumen-fijo">
+                <div class="orden-modal-resumen-fijo" *ngIf="!orderSelected.hasNewRegime() || orderSelected.isSelfManaged">
                     <div class="orden-resumen-grid">
                         <div class="orden-resumen-item">
                             <div class="orden-resumen-item-label">Piwi Coins</div>
@@ -320,7 +330,12 @@
 
             <!-- COLUMNA INFO (40%) - DESKTOP -->
             <div class="orden-modal-info-col">
-                <ng-container *ngTemplateOutlet="infoTemplate"></ng-container>
+                <div class="orden-info-scroll">
+                    <ng-container *ngTemplateOutlet="infoTemplate; context: { desktop: true }"></ng-container>
+                </div>
+                <div class="orden-info-actions">
+                    <ng-container *ngTemplateOutlet="actionsTemplate"></ng-container>
+                </div>
             </div>
         </div>
         
@@ -329,7 +344,7 @@
             <p-tabView styleClass="orden-tabs-mobile" [(activeIndex)]="mobileTab" (onChange)="onMobileTabChange($event)">
                 
                 <!-- TAB 1: PRODUCTOS -->
-                <p-tabPanel header="Productos">
+                <p-tabPanel header="Productos" *ngIf="showProductsTab">
                     <div class="orden-mobile-tab-content">
                         <!-- Mismo contenido de productos -->
                         <div *ngFor="let product of orderSelected.products; index as i" class="orden-producto-item">
@@ -469,7 +484,8 @@
                 </p-tabPanel>
                 
                 <!-- TAB 3: RESUMEN -->
-                <p-tabPanel header="Resumen">
+                <!-- Resumen: con régimen nuevo solo se ve si la orden es autogestionada (E5) -->
+                <p-tabPanel header="Resumen" *ngIf="!orderSelected.hasNewRegime() || orderSelected.isSelfManaged">
                     <div class="orden-mobile-tab-content">
                         <div class="orden-resumen-grid-mobile">
                             <div class="orden-resumen-item">
@@ -554,6 +570,14 @@
                     </div>
                 </p-tabPanel>
 
+                <!-- TAB: CHAT con el cliente (antes de Incidencia: ver mobileChatTab) -->
+                <p-tabPanel [header]="chatTabLabel">
+                    <div class="orden-mobile-tab-content orden-chat-tab">
+                        <app-order-chat [orderUuid]="orderSelected?.uuid" [store]="orderSelected?.store"
+                                    [customerName]="orderSelected?.getClientName?.() || 'Cliente'" [readOnly]="chatReadOnly"></app-order-chat>
+                    </div>
+                </p-tabPanel>
+
                 <!-- TAB: INCIDENCIA (al final, para no mover el índice del mapa) -->
                 <p-tabPanel [header]="caseTabLabel">
                     <div class="orden-mobile-tab-content">
@@ -562,8 +586,8 @@
                 </p-tabPanel>
             </p-tabView>
             
-            <!-- FAB IMPRIMIR (MÓVIL) -->
-            <button 
+            <!-- FAB IMPRIMIR (MÓVIL): oculto mientras imprimir no funcione en celular -->
+            <button *ngIf="canPrint" 
                 pButton 
                 type="button" 
                 icon="pi pi-print" 
@@ -578,7 +602,8 @@
 </p-dialog>
 
 <!-- ==================== TEMPLATE REUTILIZABLE: INFO ==================== -->
-<ng-template #infoTemplate>
+<ng-template #infoTemplate let-desktop="desktop">
+    <div class="orden-info-pair">
     <!-- MÉTODO DE PAGO -->
     <div class="orden-info-card">
         <h4 class="orden-info-card-titulo">Método de Pago</h4>
@@ -601,14 +626,6 @@
                 (click)="openDialogScreenShoot()">
             </button>
         </div>
-    </div>
-    
-    <!-- CUPÓN APLICADO (si hay coupons) - Línea compacta -->
-    <div class="orden-cupon-line" *ngIf="orderSelected?.coupons?.length > 0">
-        <i class="pi pi-ticket"></i>
-        <span class="orden-cupon-code">{{orderSelected.coupons[0].code}}</span>
-        <span class="orden-cupon-descuento">-{{orderSelected.getCurrency()}}{{orderSelected.coupons[0].discount}}</span>
-        <span class="orden-cupon-mas" *ngIf="orderSelected.coupons.length > 1">(+{{orderSelected.coupons.length - 1}})</span>
     </div>
     
     <!-- CLIENTE -->
@@ -634,9 +651,22 @@
         </div>
     </div>
     
+    </div>
+
+    <!-- CUPÓN APLICADO (si hay coupons) - Línea compacta -->
+    <div class="orden-cupon-line" *ngIf="orderSelected?.coupons?.length > 0">
+        <i class="pi pi-ticket"></i>
+        <span class="orden-cupon-code">{{orderSelected.coupons[0].code}}</span>
+        <span class="orden-cupon-descuento">-{{orderSelected.getCurrency()}}{{orderSelected.coupons[0].discount}}</span>
+        <span class="orden-cupon-mas" *ngIf="orderSelected.coupons.length > 1">(+{{orderSelected.coupons.length - 1}})</span>
+    </div>
+    
+    <!-- COMPROBANTE A EMITIR: debajo de método de pago y cliente -->
+    <ng-container *ngTemplateOutlet="receiptTemplate"></ng-container>
+
     <!-- TIEMPO DE PREPARACIÓN (si status es 'open' y NO es programada o no tiene reservationAt) -->
     <div *ngIf="orderSelected.status=='open' && !(orderSelected.isOrderCalendar && orderSelected.reservationAt)" class="orden-info-card">
-        <h4 class="orden-info-card-titulo">Tiempo de Preparación ---</h4>
+        <h4 class="orden-info-card-titulo">Tiempo de Preparación</h4>
         <div class="orden-tiempo-prep">
             <div class="orden-tiempo-counter">
                 <button pButton pRipple type="button" icon="pi pi-minus" 
@@ -741,6 +771,9 @@
         </div>
     </div>
     
+    <!-- Mientras busca repartidor: "Buscando repartidor" y "Tiempo de preparación" en la misma fila.
+         Con repartidor asignado, su tarjeta ocupa todo el ancho y el tiempo ya no sale. -->
+    <div class="orden-info-pair orden-driver-row">
     <!-- BUSCANDO REPARTIDOR -->
     <div *ngIf="orderSelected.status != 'open' && !orderSelected.deliveryMan" 
          class="orden-info-card">
@@ -760,7 +793,7 @@
     <div *ngIf="((orderSelected.status=='preparingOrder' && !orderSelected.deliveryMan) || 
                 (orderSelected.status=='orderReady' && !orderSelected.deliveryMan)) 
                 && !(orderSelected.isOrderCalendar && orderSelected.reservationAt)" 
-         class="orden-info-card">
+         class="orden-info-card orden-tiempo-card">
         <h4 class="orden-info-card-titulo">Tiempo de Preparación</h4>
         <div class="orden-tiempo-prep">
             <div class="orden-tiempo-counter">
@@ -782,6 +815,8 @@
                     *ngIf="orderSelected.status=='preparingOrder' || orderSelected.status=='orderReady'">
             </button>
         </div>
+    </div>
+
     </div>
 
     <!-- EDITAR FECHA/HORA (otros estados - orden PROGRAMADA) -->
@@ -845,8 +880,53 @@
     </div>
 
 
+    <!-- BOTONES DE ACCIÓN: en escritorio quedan fijos al pie de la columna -->
+    <ng-container *ngIf="!desktop"><ng-container *ngTemplateOutlet="actionsTemplate"></ng-container></ng-container>
+</ng-template>
+
+<!-- Comprobante a emitir (facturación por sede, E4) -->
+<ng-template #receiptTemplate>
+    <!-- COMPROBANTE A EMITIR (facturación por sede, E4). No se llama "Comprobante de Pago": ese nombre ya es la foto del pago. -->
+    <div *ngIf="orderSelected.hasBillingInfo()" class="orden-info-card billing-card">
+        <h4 class="orden-info-card-titulo">Comprobante a emitir</h4>
+        <div class="billing-card__amounts">
+            <div>
+                <div class="billing-card__label">{{ orderSelected.billingPaidByPiwi() ? 'Piwi te transfiere' : 'Te paga el motorizado' }}</div>
+                <div class="billing-card__value">{{ orderSelected.billingReceivesAmountAndCurrency() }}</div>
+            </div>
+            <div>
+                <div class="billing-card__label">{{ orderSelected.isResale() ? 'Factura a Piwi' : 'Emite al cliente' }}</div>
+                <div class="billing-card__value strong">{{ orderSelected.billingIssueAmountAndCurrency() }}</div>
+            </div>
+        </div>
+        <ng-container *ngIf="orderSelected.isResale(); else clientData">
+            <div class="billing-card__type">FACTURA ELECTRÓNICA · a Piwi</div>
+            <div class="billing-card__kv">
+                <span>RUC</span><span>20613800663</span>
+                <span>Razón social</span><span>Piwi Soluciones SAC</span>
+                <span>Dirección</span><span>Jr. Alfonso Ugarte 139A, Yarinacocha, Pucallpa, Coronel Portillo, Ucayali</span>
+                <span>Correo</span><span>administracion&#64;piwi.pe</span>
+            </div>
+            <div class="billing-card__note">Solo productos, sin delivery. No entregues comprobante al cliente: Piwi le envía el suyo.</div>
+        </ng-container>
+        <ng-template #clientData>
+            <div class="billing-card__type">{{ orderSelected.billingLabel() }} ELECTRÓNICA</div>
+            <div class="billing-card__kv" *ngIf="!orderSelected.billing.generic">
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'RUC' : orderSelected.billing.idType === 'NATIONAL_ID' ? 'DNI' : orderSelected.billing.idType === 'FOREIGN_ID' ? 'CE' : 'Pasaporte' }}</span><span>{{ orderSelected.billing.idNumber }}</span>
+                <span>{{ orderSelected.billing.idType === 'TAX_ID' ? 'Razón social' : 'Nombre' }}</span><span>{{ orderSelected.billing.name }}</span>
+                <ng-container *ngIf="orderSelected.billing.address"><span>Dirección</span><span>{{ orderSelected.billing.address }}</span></ng-container>
+                <ng-container *ngIf="orderSelected.billing.email"><span>Correo</span><span>{{ orderSelected.billing.email }}</span></ng-container>
+            </div>
+            <div class="billing-card__note" *ngIf="orderSelected.billing.generic">Cliente genérico: el pedido no trae datos del cliente. Igual debes emitir el comprobante, como manda la ley.</div>
+            <div class="billing-card__note" *ngIf="orderSelected.hasNewRegime()">Solo productos. El delivery lo emite Piwi.</div>
+            <div class="billing-card__note" *ngIf="!orderSelected.hasNewRegime()">Por el total de la orden: productos y delivery.</div>
+        </ng-template>
+    </div>
+</ng-template>
+
+<!-- Botones de acción de la orden -->
+<ng-template #actionsTemplate>
     <!-- ==================== BOTONES DE ACCIÓN ==================== -->
-    <!-- Agregar al final del template #infoTemplate, antes del cierre -->
 
     <div class="orden-botones-accion">
         
@@ -919,7 +999,6 @@
             <span>No hay acciones disponibles para esta orden</span>
         </div>
     </div>
-
 </ng-template>
 
 <!-- DIALOG SCREENSHOT -->

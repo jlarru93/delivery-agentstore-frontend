@@ -123,12 +123,12 @@ export class SignInComponent {
   }
 
   /**
-   * Abre el form público de registro de comercios — Apple Guideline 3.2.
-   * En Capacitor `window.open(_, '_blank')` delega al navegador del sistema
-   * (Safari en iOS, Chrome en Android), que es lo que Apple espera ver.
+   * Registro de comercios — Apple Guideline 3.2 y 4. Se llena DENTRO del POS (ruta /registro): Apple rechazó que
+   * "Regístrate aquí" abriera el navegador. Mismo formulario y endpoint que piwi.pe/#/comercios/registro.
    */
   openRegister(): void {
-    window.open('https://piwi.pe/#/comercios/registro', '_blank');
+    this.router.navigate(['/registro']);
   }
+
 
 }

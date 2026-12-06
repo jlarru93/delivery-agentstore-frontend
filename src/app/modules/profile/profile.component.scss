@@ -262,3 +262,21 @@ $border-subtle: #e9ecef;
         font-size: 18px;
     }
 }
+
+.delete-dialog-list {
+  margin: 0 0 14px;
+  padding-left: 20px;
+
+  li { margin: 4px 0; }
+}
+
+.delete-dialog-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 10px 0 6px;
+}
+
+.delete-dialog-input {
+  width: 100%;
+}

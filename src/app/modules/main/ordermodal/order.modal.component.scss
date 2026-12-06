@@ -2392,3 +2392,173 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         }
     }
 }
+
+// ========== CELULAR: modal a pantalla completa ==========
+// Casi completo no servía: tapaba todo igual y dejaba un borde sin uso. El área segura (status bar y barra de inicio)
+// la respeta el padding de .p-dialog-mask en styles.scss, por eso alto 100% y no 100vh.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        width: 100vw !important;
+        max-width: 100vw !important;
+        height: 100% !important;
+        max-height: 100% !important;
+        margin: 0 !important;
+        border-radius: 0 !important;
+
+        .p-dialog-header {
+            border-radius: 0 !important;
+        }
+    }
+}
+
+
+// ========== CHAT con el cliente ==========
+.orden-modal-chat {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+}
+.orden-chat-tab {
+    padding: 0 !important;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+}
+
+// ========== CELULAR: el modal reparte su alto en columna (cabecera, pestañas, panel) ==========
+// Entre .orden-mobile-view y .orden-tabs-mobile está el elemento <p-tabview> de PrimeNG, que no tenía alto: la cadena de
+// height:100% se cortaba ahí, las pestañas crecían con su contenido y el modal (overflow:hidden) cortaba lo de abajo
+// (el campo del chat). Ahora cada nivel es flex en columna, incluido <p-tabview>, y el panel se queda con lo que sobra.
+@media (max-width: 768px) {
+    :host ::ng-deep .p-dialog.modal-orden-verde {
+        display: flex !important;
+        flex-direction: column;
+
+        .p-dialog-header { flex-shrink: 0; }
+        .p-dialog-content {
+            flex: 1 1 auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+        }
+    }
+    .orden-modal-content.orden-mobile-view {
+        display: flex !important;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+    }
+    .orden-mobile-view > p-tabview {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+    }
+    :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto !important;
+
+        .p-tabview-nav-container { flex-shrink: 0; }
+        .p-tabview-panels {
+            flex: 1 1 auto;
+            min-height: 0;
+            height: auto !important;
+            position: relative;
+        }
+        .p-tabview-panel { height: 100%; }
+    }
+}
+
+// ========== CELULAR: barra de pestañas deslizable ==========
+// Con space-around, cuando las pestañas no entraban el sobrante se repartía a ambos lados: "Productos" quedaba cortada a
+// la izquierda, fuera del alcance del scroll. Ahora empiezan desde la izquierda y la barra se desliza de lado.
+// Si entran todas, se reparten el ancho (flex: 1 0 auto).
+@media (max-width: 768px) {
+    :host ::ng-deep .modal-orden-verde .orden-tabs-mobile {
+        .p-tabview-nav-content {
+            overflow-x: auto;
+            overflow-y: hidden;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            &::-webkit-scrollbar { display: none; }
+        }
+        .p-tabview-nav {
+            justify-content: flex-start !important;
+            flex-wrap: nowrap;
+            min-width: 100%;
+            width: max-content;
+
+            li { flex: 1 0 auto; }
+        }
+        .p-tabview-nav-link {
+            justify-content: center;
+            white-space: nowrap;
+            padding: 0.9rem 0.85rem !important;
+        }
+    }
+}
+
+/* Facturación por sede: tarjeta "Comprobante a emitir" (E4) */
+.billing-card { border: 1px solid #C8E6C9; }
+.billing-card__amounts { display: flex; gap: 12px; margin: 6px 0 10px; > div { flex: 1; background: #FAFAFA; border-radius: 10px; padding: 8px 10px; } }
+.billing-card__label { font-size: 11.5px; color: #757575; }
+.billing-card__value { font-size: 18px; font-weight: 700; &.strong { color: #398E3C; } }
+.billing-card__type { font-size: 11px; font-weight: 800; letter-spacing: .05em; color: #398E3C; margin-bottom: 6px; }
+.billing-card__kv { display: grid; grid-template-columns: 96px 1fr; gap: 4px 8px; font-size: 13px; > span:nth-child(odd) { color: #757575; } }
+.billing-card__note { font-size: 12px; color: #616161; margin-top: 8px; }
+
+
+/* ========== ESCRITORIO REORDENADO ==========
+   Izquierda: productos + comprobante a emitir (todo lo de plata junto).
+   Derecha: datos y estado con scroll; botones de acción fijos al pie (siempre visibles). */
+.orden-info-pair {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+    > .orden-info-card { margin-bottom: 0; min-width: 0; }
+}
+
+@media (min-width: 769px) {
+    .orden-modal-content.orden-desktop-view { grid-template-columns: minmax(0, 58fr) minmax(360px, 42fr); }
+    .orden-modal-info-col {
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        padding: 0;
+    }
+    .orden-info-scroll {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 1rem;
+        .orden-info-card { min-width: 0; overflow-wrap: anywhere; }
+    }
+    .orden-info-actions {
+        flex: none;
+        border-top: 1px solid $orden-surface-border;
+        background: white;
+        box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.04);
+        .orden-botones-accion { margin: 0; border-radius: 0; box-shadow: none; padding: 0.75rem 1rem; }
+    }
+}
+
+/* Fila "Buscando repartidor" + "Tiempo de preparación" */
+.orden-driver-row {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    &:empty { display: none; }
+    > .orden-info-card { display: flex; flex-direction: column; }
+    .orden-buscando-repartidor { align-items: center; }
+    .orden-buscando-titulo { font-size: 0.95rem; }
+    .orden-buscando-subtitulo { font-size: 0.8rem; line-height: 1.35; }
+    .orden-tiempo-card {
+        .orden-tiempo-prep { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5rem; }
+        .orden-btn-actualizar { width: 100%; }
+    }
+}

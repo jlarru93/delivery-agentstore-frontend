@@ -57,10 +57,16 @@ export class OrderRepository{
               const orders=this.orders.value
               let orderIndex=orders.findIndex((order)=>order.uuid==messageBean.uuidOrder)
               const order=orders[orderIndex]
-              order.messagesNoReadTotal++
-    
+              if(!order) return   // la orden ya no está en la lista (terminada, de otra tienda)
+              // Lo que escribe el propio POS no cuenta como "sin leer" (llega de vuelta por MQTT)
+              const fromStore = messageBean.user?.type==='agentStore' || messageBean.user?.type==='agent-store'
+              if(!fromStore && this.openChatUuid!==messageBean.uuidOrder){
+                order.messagesNoReadTotal=(order.messagesNoReadTotal??0)+1
+              }
+              order.messagesChat=order.messagesChat??[]
+
               let indexMessage=order.messagesChat.findIndex((message)=>message.uuid==messageBean.uuid)
-              if(indexMessage>0){
+              if(indexMessage>=0){
                 order.messagesChat[indexMessage]=messageBean
               }else{
                 order.messagesChat.push(messageBean)
@@ -164,7 +170,22 @@ export class OrderRepository{
 
         },this.intervalMs)
     }
+    /**
+     * Tiendas del agente. Al abrir la app, la topbar todavía no las trae: se usan las de la última vez (lstIdStore) para
+     * pedir órdenes de inmediato. Sin ninguna, no se consulta (antes se "cargaba" una lista vacía y no se reintentaba).
+     */
+    private currentStoreIds(storeIds: string): string {
+        if (storeIds && storeIds.trim() !== '') return storeIds
+        try {
+            const saved = JSON.parse(localStorage.getItem('lstIdStore') || '[]')
+            if (Array.isArray(saved) && saved.length) return saved.join(',')
+        } catch { /* sin almacenamiento */ }
+        return ''
+    }
+
     private getOrder(storeIds: string){
+        storeIds = this.currentStoreIds(storeIds)
+        if (!storeIds) return   // todavía sin tiendas: cuando lleguen, listStore$ vuelve a pedir
         console.log('data type?', storeIds)
         this.orderService.getOrders(storeIds).subscribe((resp)=>{
             const storeID = storeIds.split(",")
@@ -186,6 +207,7 @@ export class OrderRepository{
             // Antes de esta marca la lista es el [] inicial: no sirve para decidir que "no hay órdenes"
             this.loaded=true
             this.orders.next(orderInProcess)
+            this.loadUnreadChats(orderInProcess)
 
             //console.log("Puente y Mega",this.orders.value)
         })
@@ -272,6 +294,36 @@ export class OrderRepository{
     subscribeOrder(orderUuid:string){
         this.mqtt.subscribe("order/"+orderUuid)
     }
+    /** Chat que el POS tiene abierto en el modal: lo que llega ahí ya se está leyendo */
+    openChatUuid: string | null = null
+
+    /**
+     * Mensajes sin leer por orden (cliente, motorizado o Piwi), para el globo de la tarjeta y la pestaña Chat.
+     * Cada consulta de órdenes reemplaza los objetos, así que se vuelve a pedir el número al backend (fuente de verdad).
+     */
+    private loadUnreadChats(orders: OrderBean[]){
+        const orderUuids=orders.map(o=>o.uuid).filter(Boolean)
+        if(!orderUuids.length) return
+        this.orderService.onGetUnreadMessages({ orderUuids }).subscribe({
+            next:(resp)=>{
+                const total=new Map((resp?.data??[]).map(u=>[u.uuid, Number(u.messagesNoReadTotal)||0]))
+                const current=this.orders.value
+                current.forEach(o=>{ o.messagesNoReadTotal = o.uuid===this.openChatUuid ? 0 : (total.get(o.uuid)??0) })
+                this.orders.next(current)
+            },
+            error:(e)=>console.warn("[Chat] no se pudo leer los mensajes sin leer",e?.status??e)
+        })
+    }
+
+    /** El POS abrió el chat de la orden: el globo vuelve a 0 */
+    markChatRead(orderUuid:string){
+        const order=this.orders.value.find(o=>o.uuid===orderUuid)
+        if(order && order.messagesNoReadTotal){
+            order.messagesNoReadTotal=0
+            this.orders.next(this.orders.value)
+        }
+    }
+
     subscribeChat(orderUuid:string){
         this.mqtt.subscribe("chat/"+orderUuid)
     }

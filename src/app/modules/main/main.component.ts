@@ -192,16 +192,17 @@ import { PushService } from "../service/push.service";
       this.route.queryParams.subscribe(params => {
         console.log("this.route.queryParams.params",params)
         const orderUuid = params['order'];
+        const toChat = params['tab'] === 'chat';
         if (!orderUuid) return;
 
         // Intentar abrir la orden — si aún no cargó, reintentar a los 1.5s
         const tryOpen = () => {
           const order = this.orders.find(o => o.uuid === orderUuid);
           if (order) {
-            this.openOrderDialog(order);
+            this.openOrderDialog(order, false, toChat);
 
             this.router.navigate([], {
-              queryParams: { order: null },
+              queryParams: { order: null, tab: null },
               queryParamsHandling: 'merge'
             });
           }
@@ -483,9 +484,12 @@ import { PushService } from "../service/push.service";
 
     // toCase: tocaron la etiqueta INCIDENCIA de la tarjeta → el modal abre en la incidencia
     openOnCase = false
+    // toChat: tocaron el aviso de un mensaje del cliente → el modal abre en el chat
+    openOnChat = false
 
-    openOrderDialog(order:OrderBean, toCase = false){
+    openOrderDialog(order:OrderBean, toCase = false, toChat = false){
       this.openOnCase = toCase
+      this.openOnChat = toChat
       this.orderSelected=order
       this.displayOrder=true
       this.stopAudio();            // para audio web/PWA

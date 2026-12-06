@@ -1,0 +1,303 @@
+<div class="merchants-registro">
+  <p-toast position="top-center"></p-toast>
+
+  <ng-container *ngIf="requestId === null; else done">
+
+  <!-- ── Hero ────────────────────────────────────────────────────── -->
+  <header class="hero">
+    <button type="button" class="hero-back" (click)="backToLogin()">
+      <i class="pi pi-arrow-left"></i> Volver
+    </button>
+    <div class="hero-inner">
+      <h1>Vende por delivery con Piwi</h1>
+      <p>
+        Registra tu negocio y empieza a recibir pedidos en este POS.
+        Restaurantes, bodegas, minimarkets, farmacias — si vendes, te ayudamos a entregar.
+      </p>
+    </div>
+  </header>
+
+  <!-- ── Form ────────────────────────────────────────────────────── -->
+  <form [formGroup]="form" class="form-wrap" (ngSubmit)="submit()">
+
+    <!-- ============ SECCIÓN 1 — Sobre tu negocio ============ -->
+    <section #businessSection class="section" [class.section--locked]="false">
+      <div class="section-head">
+        <span class="step-badge">1</span>
+        <h2>Sobre tu negocio</h2>
+      </div>
+
+      <div class="field">
+        <label>¿Qué vendes? <span class="req">*</span></label>
+        <div class="business-type-grid">
+          <button
+            type="button"
+            *ngFor="let opt of businessTypeOptions"
+            class="bt-card"
+            [class.bt-card--selected]="form.value.business_type === opt.value"
+            (click)="selectBusinessType(opt.value)"
+          >
+            <i [class]="opt.icon"></i>
+            <span>{{ opt.label }}</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="business_name">Nombre del negocio <span class="req">*</span></label>
+          <input
+            id="business_name"
+            type="text"
+            pInputText
+            formControlName="business_name"
+            placeholder="Ej: Pollería El Buen Sabor"
+            maxlength="200"
+          />
+          <small class="error" *ngIf="form.get('business_name')?.invalid && form.get('business_name')?.touched">
+            Ingresa el nombre del negocio (mínimo 2 caracteres).
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="business_ruc">RUC <small class="optional">(opcional)</small></label>
+          <input
+            id="business_ruc"
+            type="text"
+            pInputText
+            formControlName="business_ruc"
+            placeholder="11 dígitos"
+            maxlength="11"
+            inputmode="numeric"
+          />
+          <small class="error" *ngIf="form.get('business_ruc')?.invalid && form.get('business_ruc')?.touched">
+            El RUC debe tener 11 dígitos.
+          </small>
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field field--wide">
+          <label for="business_address">Dirección del local <span class="req">*</span></label>
+          <input
+            id="business_address"
+            type="text"
+            pInputText
+            formControlName="business_address"
+            placeholder="Jr. Tacna 500"
+            maxlength="500"
+          />
+          <small class="error" *ngIf="form.get('business_address')?.invalid && form.get('business_address')?.touched">
+            Ingresa la dirección completa del local.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="business_district">Distrito <span class="req">*</span></label>
+          <input
+            id="business_district"
+            type="text"
+            pInputText
+            formControlName="business_district"
+            placeholder="Callería"
+            maxlength="120"
+          />
+          <small class="error" *ngIf="form.get('business_district')?.invalid && form.get('business_district')?.touched">
+            Ingresa el distrito.
+          </small>
+        </div>
+      </div>
+
+      <div class="section-actions">
+        <button
+          type="button"
+          pButton
+          label="Continuar"
+          icon="pi pi-arrow-down"
+          iconPos="right"
+          class="btn-continue"
+          [disabled]="!isSectionValid('business')"
+          (click)="continueFrom('business')"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ============ SECCIÓN 2 — Sobre ti ============ -->
+    <section #contactSection class="section" [class.section--locked]="!unlocked.contact">
+      <div class="section-head">
+        <span class="step-badge">2</span>
+        <h2>Sobre ti</h2>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="contact_name">Nombre completo <span class="req">*</span></label>
+          <input
+            id="contact_name"
+            type="text"
+            pInputText
+            formControlName="contact_name"
+            placeholder="Tu nombre"
+            maxlength="200"
+            [readOnly]="!unlocked.contact"
+          />
+          <small class="error" *ngIf="form.get('contact_name')?.invalid && form.get('contact_name')?.touched">
+            Ingresa tu nombre.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="contact_role">Cargo <small class="optional">(opcional)</small></label>
+          <input
+            id="contact_role"
+            type="text"
+            pInputText
+            formControlName="contact_role"
+            placeholder="Ej: Dueño, Administrador"
+            maxlength="80"
+            [readOnly]="!unlocked.contact"
+          />
+        </div>
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label for="contact_email">Correo electrónico <span class="req">*</span></label>
+          <input
+            id="contact_email"
+            type="email"
+            pInputText
+            formControlName="contact_email"
+            placeholder="tucorreo@ejemplo.com"
+            maxlength="200"
+            [readOnly]="!unlocked.contact"
+          />
+          <small class="error" *ngIf="form.get('contact_email')?.invalid && form.get('contact_email')?.touched">
+            Ingresa un correo válido.
+          </small>
+        </div>
+
+        <div class="field">
+          <label for="contact_phone">Teléfono <span class="req">*</span></label>
+          <input
+            id="contact_phone"
+            type="tel"
+            pInputText
+            formControlName="contact_phone"
+            placeholder="9 dígitos"
+            maxlength="9"
+            inputmode="numeric"
+            [readOnly]="!unlocked.contact"
+          />
+          <small class="error" *ngIf="form.get('contact_phone')?.invalid && form.get('contact_phone')?.touched">
+            Ingresa un teléfono peruano de 9 dígitos.
+          </small>
+        </div>
+      </div>
+
+      <div class="section-actions">
+        <button
+          type="button"
+          pButton
+          label="Continuar"
+          icon="pi pi-arrow-down"
+          iconPos="right"
+          class="btn-continue"
+          [disabled]="!isSectionValid('contact')"
+          (click)="continueFrom('contact')"
+        ></button>
+      </div>
+    </section>
+
+    <!-- ============ SECCIÓN 3 — Confirmar y enviar ============ -->
+    <section #confirmSection class="section" [class.section--locked]="!unlocked.confirm">
+      <div class="section-head">
+        <span class="step-badge">3</span>
+        <h2>Confirmar y enviar</h2>
+      </div>
+
+      <div class="confirm-info">
+        <p>
+          Recibiremos tu solicitud y nuestro equipo de comercios te
+          contactará en un plazo máximo de <strong>3 días hábiles</strong>
+          para validar la información y activar tu cuenta.
+        </p>
+        <p>
+          Una vez activada, te enviaremos las credenciales para que
+          entres a este mismo <strong>POS Piwi</strong> y empieces a recibir pedidos.
+        </p>
+      </div>
+
+      <div class="field field--checkbox">
+        <p-checkbox
+          formControlName="terms_accepted"
+          [binary]="true"
+          inputId="terms_accepted"
+          [disabled]="!unlocked.confirm"
+        ></p-checkbox>
+        <label for="terms_accepted">
+          Acepto los <a href="#" (click)="openLegal('terms', $event)">Términos y Condiciones para Comercios</a>
+          y la <a href="#" (click)="openLegal('privacy', $event)">Política de Privacidad</a>
+          de Piwi Delivery.
+        </label>
+      </div>
+
+      <div class="section-actions">
+        <button
+          type="submit"
+          pButton
+          [label]="submitting ? 'Enviando...' : 'Enviar solicitud'"
+          icon="pi pi-check"
+          iconPos="right"
+          class="btn-submit"
+          [disabled]="form.invalid || submitting || !unlocked.confirm"
+        ></button>
+      </div>
+    </section>
+  </form>
+
+  <footer class="page-footer">
+    <p>¿Tienes dudas? Escríbenos a <a href="mailto:administracion@piwi.pe">administracion@piwi.pe</a></p>
+  </footer>
+  </ng-container>
+
+  <!-- ============ Solicitud enviada ============ -->
+  <ng-template #done>
+    <div class="confirmacion">
+      <div class="card">
+        <div class="check-circle"><i class="pi pi-check"></i></div>
+        <h1>¡Recibimos tu solicitud!</h1>
+        <p class="lead">
+          Nuestro equipo de comercios revisará tus datos y te contactará
+          en un plazo máximo de <strong>3 días hábiles</strong>.
+        </p>
+        <div class="request-id" *ngIf="requestId">
+          <span class="label">Número de solicitud</span>
+          <span class="code">{{ requestId }}</span>
+          <small>Guárdalo por si necesitas referenciarlo con soporte.</small>
+        </div>
+        <div class="next-steps">
+          <h3>¿Qué sigue?</h3>
+          <ol>
+            <li>Validaremos la información del negocio.</li>
+            <li>Te contactaremos por correo o teléfono para confirmar detalles.</li>
+            <li>Recibirás tus credenciales para entrar a este <strong>POS Piwi</strong>.</li>
+          </ol>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-home" (click)="backToLogin()">Volver al inicio de sesión</button>
+        </div>
+        <p class="contact">
+          ¿Tienes dudas? Escríbenos a <a href="mailto:administracion@piwi.pe">administracion@piwi.pe</a>
+        </p>
+      </div>
+    </div>
+  </ng-template>
+</div>
+
+<!-- Términos y privacidad dentro de la app (la misma página publicada en piwi.pe) -->
+<p-dialog [header]="legalTitle" [(visible)]="showLegal" [modal]="true" [draggable]="false" [resizable]="false"
+  [style]="{ width: '96vw', maxWidth: '760px', height: '88vh' }" [contentStyle]="{ padding: '0', height: '100%' }"
+  [dismissableMask]="true" (onHide)="legalUrl = null">
+  <iframe *ngIf="legalUrl" class="legal-frame" [src]="legalUrl" title="Documento legal"></iframe>
+</p-dialog>

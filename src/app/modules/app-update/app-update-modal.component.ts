@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Capacitor } from '@capacitor/core';
 import { AppUpdateService } from '../service/app-update.service';
 
 @Component({
@@ -7,5 +8,6 @@ import { AppUpdateService } from '../service/app-update.service';
   styleUrls: ['./app-update-modal.component.scss']
 })
 export class AppUpdateModalComponent {
+  readonly storeName = Capacitor.getPlatform() === 'ios' ? 'la App Store' : 'la Play Store';
   constructor(public updateService: AppUpdateService) {}
 }

@@ -2,7 +2,10 @@ export const environment = {
   production: true,
   // Motor de push nuevo (delivery-push-notification-backend). mode: 'legacy' = solo delivery-messaging (hoy en producción),
   // 'both' = registra el token en los dos (pruebas en dev; el motor nuevo no puede romper el registro actual), 'new' = solo el motor nuevo.
-  pushEngine: { url: 'https://api.piwi.pe/delivery-push-notification', mode: 'legacy' },
+  // 2026-11-28: 'both'. El token queda en el motor nuevo (push_notification.push_device) y también en el viejo, que es el
+  // que todavía manda la alarma de pedidos nuevos (delivery-order-backend → SQS_PUSH_NOTIFICATION = delivery-message-backend).
+  // Pasar a 'new' cuando esos avisos al comercio salgan por el motor nuevo.
+  pushEngine: { url: 'https://api.piwi.pe/delivery-push-notification', mode: 'both' },
   url:{
     backEndInit : [
       'https://api.piwi.pe/agent-store',

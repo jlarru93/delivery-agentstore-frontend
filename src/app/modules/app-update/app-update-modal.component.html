@@ -1,5 +1,6 @@
+<ng-container *ngIf="updateService.state$ | async as s">
 <p-dialog
-  [visible]="(updateService.updateRequired$ | async)"
+  [visible]="s.level !== 'NONE'"
   [modal]="true"
   [closable]="false"
   [draggable]="false"
@@ -11,8 +12,11 @@
   <div class="update-body">
     <img src="assets/icons/icon-192x192.png" alt="POS PIWI" class="update-logo" />
     <h3 class="update-title">Nueva versión disponible</h3>
-    <p class="update-desc">
-      Para continuar usando la app, actualiza a la última versión desde la Play Store.
+    <p class="update-desc" *ngIf="s.level === 'REQUIRED'">
+      Para continuar usando la app, actualiza a la última versión desde {{ storeName }}.
+    </p>
+    <p class="update-desc" *ngIf="s.level === 'OPTIONAL'">
+      Hay una versión nueva con mejoras. Puedes actualizar ahora desde {{ storeName }} o más tarde.
     </p>
   </div>
 
@@ -21,8 +25,15 @@
       label="Actualizar ahora"
       icon="pi pi-download"
       styleClass="p-button-success update-btn"
-      (onClick)="updateService.openPlayStore()">
+      (onClick)="updateService.openStore()">
+    </p-button>
+    <p-button
+      *ngIf="s.level === 'OPTIONAL'"
+      label="Después"
+      styleClass="p-button-text update-btn update-later"
+      (onClick)="updateService.dismiss()">
     </p-button>
   </ng-template>
 
 </p-dialog>
+</ng-container>
