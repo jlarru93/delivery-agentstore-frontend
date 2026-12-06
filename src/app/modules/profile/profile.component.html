@@ -68,10 +68,8 @@
         </ng-template>
 
         <p class="profile-danger-text">
-            Si deseas eliminar tu cuenta, este proceso es irreversible.
-            La eliminación se debe realizar desde la aplicación
-            <strong>piwi negocio</strong> o desde el portal web
-            <strong>negocios.piwi.pe</strong>.
+            Puedes pedir que eliminemos tu cuenta del POS y tus datos personales. Lo hacemos en un plazo
+            <strong>máximo de 10 días hábiles</strong> y le avisamos al dueño de tu local.
         </p>
 
         <p-button
@@ -84,52 +82,45 @@
 </div>
 
 <p-dialog
-    header="Eliminar cuenta"
+    [header]="deletionCode !== null ? 'Solicitud enviada' : '¿Eliminar tu cuenta?'"
     [(visible)]="showDeleteDialog"
     [modal]="true"
     [draggable]="false"
     [resizable]="false"
+    [closable]="!requestingDeletion"
+    [closeOnEscape]="!requestingDeletion"
     [style]="{ width: '460px' }"
     [breakpoints]="{ '768px': '92vw' }"
-    [dismissableMask]="true">
+    [dismissableMask]="!requestingDeletion">
 
-    <div class="delete-dialog-content">
-        <div class="delete-dialog-icon">
-            <i class="pi pi-info-circle"></i>
-        </div>
-
-        <p>
-            La eliminación de tu cuenta no se realiza desde esta aplicación.
-        </p>
-
-        <p>
-            Para eliminar tu usuario debes hacerlo desde:
-        </p>
-
-        <ul class="delete-options">
-            <li>
-                <i class="pi pi-mobile"></i>
-                <span>La aplicación <strong>piwi negocio</strong></span>
-            </li>
-            <li>
-                <i class="pi pi-globe"></i>
-                <span>El portal web <strong>negocios.piwi.pe</strong></span>
-            </li>
+    <div class="delete-dialog-content" *ngIf="deletionCode === null">
+        <p>Vamos a eliminar tu cuenta del POS y los datos personales asociados.</p>
+        <ul class="delete-dialog-list">
+            <li>Ya no podrás entrar al POS con este usuario.</li>
+            <li>Lo procesamos en un máximo de <strong>10 días hábiles</strong>. No necesitas hacer nada más.</li>
         </ul>
+        <label class="delete-dialog-label" for="delete-reason">¿Por qué te vas? (opcional)</label>
+        <textarea id="delete-reason" pInputTextarea rows="2" class="delete-dialog-input" [(ngModel)]="deleteReason"
+            [disabled]="requestingDeletion" maxlength="500"></textarea>
+        <label class="delete-dialog-label" for="delete-confirm">Escribe <strong>ELIMINAR</strong> para confirmar</label>
+        <input id="delete-confirm" pInputText class="delete-dialog-input" [(ngModel)]="deleteConfirmText"
+            [disabled]="requestingDeletion" autocomplete="off" autocapitalize="characters">
+    </div>
+
+    <div class="delete-dialog-content" *ngIf="deletionCode !== null">
+        <p>Recibimos tu solicitud<ng-container *ngIf="deletionCode"> <strong>{{ deletionCode }}</strong></ng-container>.
+            Eliminaremos tu cuenta en un máximo de <strong>10 días hábiles</strong>. No necesitas hacer nada más.</p>
+        <p>Puedes ver el avance en <strong>Incidencias</strong>.</p>
     </div>
 
     <ng-template pTemplate="footer">
-        <p-button
-            label="Cerrar"
-            icon="pi pi-times"
-            styleClass="p-button-text"
-            (onClick)="closeDeleteDialog()">
-        </p-button>
-        <p-button
-            label="Ir a negocios.piwi.pe"
-            icon="pi pi-external-link"
-            styleClass="p-button-danger"
-            (onClick)="openPiwiNegocios()">
-        </p-button>
+        <ng-container *ngIf="deletionCode === null">
+            <p-button label="Cancelar" styleClass="p-button-text" [disabled]="requestingDeletion"
+                (onClick)="closeDeleteDialog()"></p-button>
+            <p-button label="Sí, eliminar mi cuenta" icon="pi pi-trash" styleClass="p-button-danger"
+                [loading]="requestingDeletion" [disabled]="!canConfirmDelete || requestingDeletion"
+                (onClick)="requestAccountDeletion()"></p-button>
+        </ng-container>
+        <p-button *ngIf="deletionCode !== null" label="Listo" (onClick)="closeDeleteDialog()"></p-button>
     </ng-template>
 </p-dialog>
