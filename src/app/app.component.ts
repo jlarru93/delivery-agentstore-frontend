@@ -9,6 +9,7 @@ import { NavigationEnd, Router } from '@angular/router';
 import { PushService } from './modules/service/push.service';
 import { WokerHandler } from './modules/service/worker.service';
 import { TokenBridgeService } from './utils/token-bridge.service';
+import { ImageShareBridgeService } from './utils/image-share-bridge.service';
 import { GeoMessageHandlerService } from './modules/service/geo.message.handler.service';
 import { ContactMessageHandlerService } from './modules/service/contacts.service';
 import { ShareLocationService } from './modules/service/share-location.service';
@@ -47,6 +48,7 @@ export class AppComponent implements OnInit {
         private http: HttpClient,
         private push: PushService,
         private tokenBridge: TokenBridgeService,
+        private imageShareBridge: ImageShareBridgeService, // Menú del día: compartir la imagen del micro de productos
         private geoHandler: GeoMessageHandlerService,
         private shareLocation: ShareLocationService,
         private appUpdate: AppUpdateService,
