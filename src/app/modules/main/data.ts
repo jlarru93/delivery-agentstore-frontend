@@ -324,6 +324,7 @@ export class OrderBean {
     addresses?: AddressResponseLoadingOrder[]
     deliveryPriceMongo?: DeliveryPriceMongoBean
     evidenceReceptionOrder?: string
+    productsVersion?: number
 
     constructor(){
         this.messagesNoReadTotal=0

@@ -454,6 +454,8 @@ export class OrderResponse {
     urlTracking:string
     deliveryPriceMongo?: DeliveryPriceMongoResponse
     evidenceReceptionOrder?: string
+    /** Sube cada vez que se editan los productos: la edición lo manda para no pisar cambios de otro. */
+    productsVersion?: number
 
     static toBean(self: OrderResponse): OrderBean {
         const bean = new OrderBean()
@@ -518,6 +520,7 @@ export class OrderResponse {
             }
         }));
         bean.evidenceReceptionOrder = self?.evidenceReceptionOrder ?? null
+        bean.productsVersion = self?.productsVersion ?? 0
         return bean
     }
 }
