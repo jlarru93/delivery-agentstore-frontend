@@ -95,6 +95,13 @@ $secundario: rgba(0, 0, 0, .6);
     display: flex; gap: 8px; align-items: center; justify-content: center;
 }
 
+// Producto sin foto: mismo tamaño que la imagen, para que las tarjetas queden alineadas
+.editor-sin-foto {
+    display: flex; align-items: center; justify-content: center;
+    background: #F1F8EE; color: $verde; border: 1px solid #C8E6C9;
+    i { font-size: 1.3rem; }
+}
+
 // ---------- carta ----------
 .nuevo-catalogo-top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem; }
 .editor-sin-margen { margin: 0; }
