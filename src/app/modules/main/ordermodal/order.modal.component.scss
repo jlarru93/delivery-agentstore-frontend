@@ -2562,3 +2562,4 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
         .orden-btn-actualizar { width: 100%; }
     }
 }
+.btn-editar-modal[disabled] { opacity: .55; cursor: not-allowed; }

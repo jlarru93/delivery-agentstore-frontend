@@ -15,6 +15,7 @@ import { Subscription } from "rxjs";
 import { CaseWatchService } from "src/app/modules/support/case-watch.service";
 import { StoreCase } from "src/app/modules/support/support.models";
 import { Capacitor } from "@capacitor/core";
+import { editBlockedReason } from "./products-editor/edit-products.rules";
 
 
 @Component({
@@ -60,6 +61,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     showCaseView: boolean = false;
     showChatView: boolean = false;
     mobileTab: number = 0;
+    /** Editor de productos de la orden tradicional (planificacion/edicion-productos-orden). */
+    showProductsEditor: boolean = false;
     
     // Tracking del motorizado
     motorizedTracking: ResponseTrackingMotorized | null = null;
@@ -1477,20 +1480,49 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     }
 
     // ========== EDITAR ORDEN ==========
+    // Express (SendAndReciveStore): el padre abre su flujo de edición de monto.
+    // Tradicional: se abre el editor de productos encima del modal.
     onEditOrder(): void {
         if (!this.orderSelected) return;
-        
+        if (!this.orderSelected.isCommerce()) {
+            if (this.editDisabledReason) return;
+            this.showProductsEditor = true;
+            return;
+        }
+
         // Cerrar el modal
         this.visible = false;
         this.visibleChange.emit(false);
-        
+
         // Emitir evento para que el padre maneje la edición
         this.editOrder.emit(this.orderSelected);
     }
 
-    // Verificar si la orden puede ser editada
+    // Verificar si la orden puede ser editada (el botón se muestra; si no se puede, deshabilitado con el motivo)
     canEditOrder(): boolean {
-        // Usar la misma lógica que las tarjetas del kanban
-        return this.orderSelected?.canEdit() ?? false;
+        if (!this.orderSelected) return false;
+        if (this.orderSelected.isCommerce()) return this.orderSelected.canEdit();
+        return true;
+    }
+
+    /** Motivo por el que no se pueden editar los productos (null = se puede). Solo pedidos de la carta. */
+    get editDisabledReason(): string | null {
+        if (!this.orderSelected || this.orderSelected.isCommerce()) return null;
+        return editBlockedReason(this.orderSelected);
+    }
+
+    /** Se guardaron los productos: refrescar la orden sin esperar el MQTT (que también llega). */
+    onProductsSaved(data: any): void {
+        let updated: OrderBean | null = null;
+        try { updated = data?.products ? OrderResponse.toBean(data) : null; } catch { updated = null; }
+        if (updated && this.orderSelected) {
+            const preserved = {
+                messagesChat: this.orderSelected.messagesChat,
+                showButton: this.orderSelected.showButton,
+                messagesNoReadTotal: this.orderSelected.messagesNoReadTotal,
+            };
+            Object.assign(this.orderSelected, updated, preserved);
+        }
+        this.cdr.markForCheck();
     }
 }

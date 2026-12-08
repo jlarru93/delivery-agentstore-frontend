@@ -19,18 +19,20 @@
                 📅 {{orderSelected.getScheduledBadgeDisplay()}}
             </span>
             <div class="modal-orden-acciones">
-                <!-- Botón editar solo para SendAndReciveStore -->
-                <button 
-                    *ngIf="canEditOrder()"
-                    pButton 
-                    type="button" 
-                    icon="pi pi-pencil" 
-                    [label]="isMobile ? '' : 'Editar'"
-                    class="p-button-outlined btn-editar-modal"
-                    pTooltip="Editar orden"
-                    tooltipPosition="bottom"
-                    (click)="onEditOrder()">
-                </button>
+                <!-- Editar: Express = ajuste de monto (lo maneja el padre); carta = editor de productos.
+                     Si no se puede, el botón queda deshabilitado y el tooltip dice por qué. -->
+                <span *ngIf="canEditOrder()" [pTooltip]="editDisabledReason || (orderSelected.isCommerce() ? 'Editar orden' : 'Agregar, quitar o cambiar productos')"
+                      tooltipPosition="bottom">
+                    <button 
+                        pButton 
+                        type="button" 
+                        icon="pi pi-pencil" 
+                        [label]="isMobile ? '' : 'Editar'"
+                        class="p-button-outlined btn-editar-modal"
+                        [disabled]="!!editDisabledReason"
+                        (click)="onEditOrder()">
+                    </button>
+                </span>
                 <!-- Botón imprimir solo en desktop (en celular no imprime) -->
                 <button *ngIf="canPrint" 
                     pButton 
@@ -600,6 +602,10 @@
         
     </ng-template>
 </p-dialog>
+
+<!-- Editor de productos (pedidos de la carta), encima del modal -->
+<order-products-editor *ngIf="showProductsEditor" [order]="orderSelected" [(visible)]="showProductsEditor"
+    (saved)="onProductsSaved($event)"></order-products-editor>
 
 <!-- ==================== TEMPLATE REUTILIZABLE: INFO ==================== -->
 <ng-template #infoTemplate let-desktop="desktop">
