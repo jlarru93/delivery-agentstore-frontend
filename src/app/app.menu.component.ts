@@ -34,6 +34,10 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
     /** Versión instalada (pie del menú): Android versionName (versionCode), iOS versión (build), web version.json */
     appVersion = '';
 
+    /** Extensión de Chrome POS Piwi (alarma de órdenes y pedidos Express desde WhatsApp Web) */
+    readonly chromeExtensionUrl = 'https://chromewebstore.google.com/detail/pos-piwi/jlehmjidbjcnmocidlcifaejannpllki?hl=es';
+    readonly showChromeExtension = AppMenuComponent.canInstallChromeExtension();
+
     storesOpen: StatusOpenStoreBean[] = [];
     selectedStoreOpen: StatusOpenStoreBean | null = null;
     private storesSubscription: Subscription;
@@ -52,6 +56,20 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
         private menuService: MenuService,
         private confirmationService: ConfirmationService
     ) { }
+
+    /**
+     * Solo en computadora con un navegador basado en Chromium (Chrome, Edge, Brave, Opera): ahí se instalan
+     * extensiones de la Chrome Web Store. Ni en las apps nativas ni en el navegador del celular o la tablet.
+     */
+    private static canInstallChromeExtension(): boolean {
+        if (Capacitor.isNativePlatform()) return false;
+        const nav: any = navigator;
+        if (nav.userAgentData) return !nav.userAgentData.mobile && nav.userAgentData.platform !== 'Android'; // solo Chromium lo expone; tablet Android dice mobile=false
+        const ua = navigator.userAgent || '';
+        if (/Android|iPhone|iPad|iPod|Mobi/i.test(ua)) return false;
+        if (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) return false; // iPad que se presenta como Mac
+        return /Chrome\/|Chromium\/|Edg\//.test(ua);
+    }
 
     ngOnInit() {
         appVersionLabel().then(v => this.appVersion = v);

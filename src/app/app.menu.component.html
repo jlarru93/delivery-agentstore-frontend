@@ -63,6 +63,13 @@
                     <i class="pi pi-bell"></i>
                 </a>
             </li>
+            <!-- Extensión de Chrome POS Piwi: solo en la web (en las apps del celular no aplica) -->
+            <li *ngIf="showChromeExtension">
+                <a [href]="chromeExtensionUrl" target="_blank" rel="noopener noreferrer">
+                    <span style="color: #FFFFFF;">Extensión de Chrome</span>
+                    <i class="pi pi-external-link"></i>
+                </a>
+            </li>
             <!-- Cerrar sesión -->
             <li class="logout-menu-item">
                 <a (click)="confirmLogout($event)">
