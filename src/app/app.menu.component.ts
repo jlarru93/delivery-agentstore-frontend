@@ -34,6 +34,10 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
     /** Versión instalada (pie del menú): Android versionName (versionCode), iOS versión (build), web version.json */
     appVersion = '';
 
+    /** Extensión de Chrome POS Piwi (alarma de órdenes y pedidos Express desde WhatsApp Web) */
+    readonly chromeExtensionUrl = 'https://chromewebstore.google.com/detail/pos-piwi/jlehmjidbjcnmocidlcifaejannpllki?hl=es';
+    readonly showChromeExtension = !Capacitor.isNativePlatform();
+
     storesOpen: StatusOpenStoreBean[] = [];
     selectedStoreOpen: StatusOpenStoreBean | null = null;
     private storesSubscription: Subscription;
