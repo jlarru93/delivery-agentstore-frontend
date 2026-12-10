@@ -21,6 +21,11 @@
     <!-- Una fila con interruptor por tienda (antes, con 2+ tiendas era un desplegable que se abría fuera de lugar).
          El interruptor solo muestra el estado: tocar la fila abre el diálogo de confirmación. -->
     <div class="store-selector-container" *ngIf="storesOpen?.length > 0">
+        <!-- Marca con la que está la sesión (un agente puede tener sedes de varias marcas en otras cuentas) -->
+        <div class="brand-current" *ngIf="brandName">
+            <label class="store-selector-label">Marca</label>
+            <span class="brand-current-name" [title]="brandName">{{ brandName }}</span>
+        </div>
         <label class="store-selector-label">{{ storesOpen.length > 1 ? 'Tiendas' : 'Tienda' }}</label>
         <div class="store-list">
             <button type="button" class="store-row" *ngFor="let store of storesOpen"

@@ -1,0 +1,326 @@
+<p-dialog
+    [(visible)]="visible"
+    (visibleChange)="!$event && close()"
+    (onShow)="onShow()"
+    [modal]="true"
+    [closable]="false"
+    [baseZIndex]="11000"
+    [style]="{width: '95vw', maxWidth: '1400px', height: '90vh'}"
+    [contentStyle]="{padding: '0', overflow: 'hidden'}"
+    styleClass="modal-orden-verde editor-productos">
+
+    <ng-template pTemplate="header">
+        <div class="modal-orden-header">
+            <h2 class="modal-orden-titulo">{{ isMobile ? 'Editar' : 'Editando productos' }} · Orden #{{order?.id}}</h2>
+            <div class="modal-orden-acciones">
+                <button pButton type="button" icon="pi pi-times" [label]="isMobile ? '' : 'Cancelar edición'"
+                    class="p-button-outlined btn-imprimir-modal" (click)="close()"></button>
+            </div>
+        </div>
+    </ng-template>
+
+    <ng-template pTemplate="body">
+        <div class="editor-estado" *ngIf="loading">
+            <p-progressSpinner [style]="{width: '48px', height: '48px'}" strokeWidth="4"></p-progressSpinner>
+            <span>Cargando la carta…</span>
+        </div>
+        <div class="editor-estado" *ngIf="!loading && loadError">
+            <i class="pi pi-exclamation-triangle"></i>
+            <span>{{loadError}}</span>
+            <button pButton type="button" label="Reintentar" class="p-button-outlined" (click)="onShow()"></button>
+        </div>
+
+        <ng-container *ngIf="!loading && !loadError">
+            <!-- ==================== ESCRITORIO ==================== -->
+            <div class="orden-modal-content orden-desktop-view">
+                <div class="orden-modal-productos-col">
+                    <div class="orden-modal-productos-scroll">
+                        <ng-container *ngTemplateOutlet="avisosTpl; context: { desktop: true }"></ng-container>
+                        <ng-container *ngFor="let l of lines; trackBy: trackLine">
+                            <ng-container *ngTemplateOutlet="lineTpl; context: { $implicit: l }"></ng-container>
+                        </ng-container>
+                    </div>
+                    <div class="orden-modal-resumen-fijo">
+                        <ng-container *ngTemplateOutlet="resumenTpl"></ng-container>
+                    </div>
+                </div>
+                <div class="orden-modal-info-col">
+                    <div class="orden-info-scroll">
+                        <ng-container *ngTemplateOutlet="cartaTpl"></ng-container>
+                    </div>
+                    <div class="orden-info-actions">
+                        <div class="orden-botones-accion">
+                            <div class="nuevo-falta" *ngIf="pendingErrors.length">
+                                <i class="pi pi-exclamation-circle"></i> Completa las opciones: {{pendingErrors.join(' · ')}}
+                            </div>
+                            <input pInputText class="editor-motivo" [(ngModel)]="reason" maxlength="300" [disabled]="!!blockedReason"
+                                placeholder="Motivo (opcional). Ej.: el cliente pidió por WhatsApp">
+                            <button pButton type="button" icon="pi pi-save" class="p-button-success orden-btn-principal"
+                                [label]="saveHint && !canSave ? saveHint : 'Guardar cambios · Total ' + money(totalNow)"
+                                [loading]="saving" [disabled]="!canSave" (click)="save()"></button>
+                            <button pButton type="button" icon="pi pi-times" label="Descartar cambios"
+                                class="p-button-danger p-button-outlined orden-btn-rechazar" (click)="close()"></button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ==================== CELULAR ==================== -->
+            <div class="orden-modal-content orden-mobile-view">
+                <p-tabView styleClass="orden-tabs-mobile" [(activeIndex)]="mobileTab">
+                    <p-tabPanel [header]="'Orden (' + activeCount + ')'">
+                        <div class="orden-mobile-tab-content editor-tab">
+                            <ng-container *ngTemplateOutlet="avisosTpl; context: { desktop: false }"></ng-container>
+                            <ng-container *ngFor="let l of lines; trackBy: trackLine">
+                                <ng-container *ngTemplateOutlet="lineTpl; context: { $implicit: l }"></ng-container>
+                            </ng-container>
+                            <div class="orden-modal-resumen-fijo editor-resumen-movil">
+                                <ng-container *ngTemplateOutlet="resumenTpl"></ng-container>
+                            </div>
+                            <div class="nuevo-motivo" *ngIf="!blockedReason">
+                                <input pInputText class="editor-motivo" [(ngModel)]="reason" maxlength="300"
+                                    placeholder="Motivo (opcional)">
+                            </div>
+                        </div>
+                    </p-tabPanel>
+                    <p-tabPanel header="Agregar de la carta" [disabled]="!!blockedReason">
+                        <div class="orden-mobile-tab-content editor-tab">
+                            <ng-container *ngTemplateOutlet="cartaTpl"></ng-container>
+                        </div>
+                    </p-tabPanel>
+                </p-tabView>
+                <div class="nuevo-barra">
+                    <div class="tot">
+                        <b>{{money(totalNow)}}</b>
+                        <small *ngIf="pendingErrors.length" class="editor-barra-error">{{pendingErrors[0]}}</small>
+                        <small *ngIf="!pendingErrors.length && differs(totalBefore, totalNow)">Antes {{money(totalBefore)}}</small>
+                        <small *ngIf="!pendingErrors.length && !differs(totalBefore, totalNow)">Total del cliente</small>
+                    </div>
+                    <button type="button" [disabled]="!canSave" (click)="save()">
+                        <i class="pi" [ngClass]="saving ? 'pi-spin pi-spinner' : 'pi-save'"></i> Guardar
+                    </button>
+                </div>
+            </div>
+        </ng-container>
+    </ng-template>
+</p-dialog>
+
+<!-- ==================== AVISOS ==================== -->
+<ng-template #avisosTpl let-desktop="desktop">
+    <div class="nuevo-aviso aviso-bloqueo" *ngIf="blockedReason">
+        <i class="pi pi-lock"></i><span>{{blockedReason}}</span>
+    </div>
+    <div class="nuevo-aviso aviso-info" *ngIf="!blockedReason && desktop">
+        <i class="pi pi-arrow-right"></i>
+        <span>Agrega productos desde la <b>carta de la derecha</b>. Aquí cambias cantidades, opciones o quitas.</span>
+    </div>
+    <button type="button" class="nuevo-agregar" *ngIf="!blockedReason && !desktop" (click)="mobileTab = 1">
+        <i class="pi pi-plus"></i> Agregar de la carta
+    </button>
+</ng-template>
+
+<!-- ==================== LÍNEA DE LA ORDEN ==================== -->
+<ng-template #lineTpl let-l>
+    <div class="orden-producto-item" [class.quitado]="removed(l)">
+        <div class="orden-producto-header accordion-item no-expandible">
+            <div class="orden-producto-header-content">
+                <div class="nuevo-qty" *ngIf="!removed(l) && !blockedReason; else qtyBadge">
+                    <button type="button" aria-label="Quitar uno" (click)="changeQty(l, -1)">−</button>
+                    <span>{{l.qty}}</span>
+                    <button type="button" aria-label="Agregar uno" (click)="changeQty(l, 1)">+</button>
+                </div>
+                <ng-template #qtyBadge><span class="orden-badge-cantidad">{{l.qty || l.orig}}x</span></ng-template>
+                <img *ngIf="l.picture; else sinFoto" [src]="l.picture" [alt]="l.name" class="orden-producto-imagen">
+                <div class="orden-producto-info">
+                    <h4 class="orden-producto-nombre">
+                        {{l.name}}
+                        <span class="nuevo-tag del" *ngIf="removed(l)">QUITADO</span>
+                        <span class="nuevo-tag add" *ngIf="isNew(l)">NUEVO</span>
+                        <span class="nuevo-tag chg" *ngIf="qtyChanged(l)">ANTES {{l.orig}}</span>
+                        <span class="nuevo-tag chg" *ngIf="optsChanged(l)">CAMBIÓ OPCIONES</span>
+                        <span class="nuevo-tag del" *ngIf="errorsOf(l).length">FALTAN OPCIONES</span>
+                    </h4>
+                    <p class="orden-producto-descripcion" *ngIf="!productOf(l) && l.stored?.options?.length">{{storedOptionsLabel(l)}}</p>
+                    <p class="orden-producto-descripcion" *ngIf="!productOf(l)">Ya no está en la carta: solo puedes cambiar la cantidad o quitarlo.</p>
+                </div>
+                <div class="orden-producto-precio-stack">
+                    <span class="orden-producto-precio">{{money(linePrice(l, 'value'))}}</span>
+                    <span class="orden-producto-precio-commerce">Carta: {{money(linePrice(l, 'commerce'))}}</span>
+                </div>
+                <ng-container *ngIf="!blockedReason">
+                    <button type="button" class="nuevo-deshacer" *ngIf="removed(l)" (click)="undo(l)">Deshacer</button>
+                    <button type="button" class="nuevo-trash" *ngIf="!removed(l)" aria-label="Quitar producto" pTooltip="Quitar" (click)="remove(l)">
+                        <i class="pi pi-trash"></i>
+                    </button>
+                </ng-container>
+            </div>
+        </div>
+        <div class="nuevo-unidades" *ngIf="canEditOptions(l) && l.qty > 1">Las opciones valen para las {{l.qty}} unidades</div>
+        <ng-container *ngIf="productOf(l)?.options?.length && !removed(l)">
+            <ng-container *ngTemplateOutlet="optionsTpl; context: { $implicit: productOf(l), sel: l.sel, line: l, editable: !blockedReason }"></ng-container>
+        </ng-container>
+    </div>
+</ng-template>
+
+<!-- ==================== OPCIONES SU / SM / SS ==================== -->
+<ng-template #optionsTpl let-p let-sel="sel" let-line="line" let-editable="editable">
+    <div class="orden-producto-detalles visible">
+        <ng-container *ngFor="let o of p.options">
+            <div class="orden-opcion-grupo" *ngIf="editable || sel[o.id]">
+                <div class="orden-opcion-titulo">
+                    <i class="pi orden-opcion-icono"
+                        [ngClass]="o.control === 'SS' ? 'pi-plus-circle' : (o.control === 'SM' ? 'pi-check-square' : 'pi-circle')"></i>
+                    <span>{{o.name}}</span>
+                    <span class="orden-badge-tipo orden-badge-sumable" *ngIf="o.control === 'SS'">SUMABLE</span>
+                    <span class="orden-badge-tipo orden-badge-multiple" *ngIf="o.control === 'SM'">MÚLTIPLE</span>
+                    <span class="orden-badge-tipo orden-badge-unica" *ngIf="o.control !== 'SS' && o.control !== 'SM'">ÚNICA</span>
+                    <span class="nuevo-oblig" *ngIf="o.isRequired">OBLIGATORIO</span>
+                    <span class="nuevo-hint" *ngIf="editable">{{hint(o)}}<ng-container *ngIf="progress(o, sel)"> · {{progress(o, sel)}}</ng-container></span>
+                </div>
+
+                <ng-container *ngFor="let s of o.subOptions">
+                    <!-- SS: cantidad por subopción -->
+                    <div class="orden-opcion-item" *ngIf="o.control === 'SS' && (editable || sel[o.id]?.[s.id])">
+                        <span>• {{s.name}}</span>
+                        <div class="editor-sub-derecha">
+                            <ng-container *ngTemplateOutlet="subPriceTpl; context: { $implicit: s }"></ng-container>
+                            <div class="nuevo-qty chico" *ngIf="editable; else ssQty">
+                                <button type="button" aria-label="Menos" [disabled]="!sel[o.id]?.[s.id]"
+                                    (click)="line ? lineAdd(line, o, s, -1) : newAdd(o, s, -1)">−</button>
+                                <span>{{sel[o.id]?.[s.id] || 0}}</span>
+                                <button type="button" aria-label="Más" [disabled]="!canAdd(o, sel)"
+                                    (click)="line ? lineAdd(line, o, s, 1) : newAdd(o, s, 1)">+</button>
+                            </div>
+                            <ng-template #ssQty><span class="orden-opcion-cantidad-inline">x{{sel[o.id]?.[s.id]}}</span></ng-template>
+                        </div>
+                    </div>
+                    <!-- SU / SM: tocar para elegir -->
+                    <div class="orden-opcion-item nuevo-opt-sel" *ngIf="o.control !== 'SS' && (editable || sel[o.id]?.[s.id])"
+                        [class.nuevo-sub-off]="editable && o.control === 'SM' && !sel[o.id]?.[s.id] && !canAdd(o, sel)"
+                        (click)="editable && (o.control !== 'SM' || sel[o.id]?.[s.id] || canAdd(o, sel)) && (line ? lineToggle(line, o, s) : newToggle(o, s))">
+                        <span>
+                            <i class="pi nuevo-marca" [ngClass]="o.control === 'SM'
+                                ? (sel[o.id]?.[s.id] ? 'pi-check-square' : 'pi-stop')
+                                : (sel[o.id]?.[s.id] ? 'pi-circle-fill' : 'pi-circle')"></i>{{s.name}}
+                        </span>
+                        <ng-container *ngTemplateOutlet="subPriceTpl; context: { $implicit: s }"></ng-container>
+                    </div>
+                </ng-container>
+
+                <div class="nuevo-falta" *ngIf="editable && optionError(o, sel)">
+                    <i class="pi pi-exclamation-circle"></i> {{optionError(o, sel)}}
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</ng-template>
+
+<ng-template #subPriceTpl let-s>
+    <div class="orden-opcion-precio-stack" *ngIf="s.price.value > 0">
+        <span class="orden-opcion-precio">+ {{money(s.price.value)}}</span>
+        <span class="orden-opcion-precio-commerce">Carta: {{money(s.price.commerce)}}</span>
+    </div>
+</ng-template>
+
+<!-- ==================== CARTA DE LA SEDE ==================== -->
+<ng-template #cartaTpl>
+    <div class="nuevo-catalogo-top">
+        <h4 class="orden-info-card-titulo editor-sin-margen">Carta de la sede</h4>
+        <span class="p-input-icon-left editor-buscar">
+            <i class="pi pi-search"></i>
+            <input pInputText type="search" [(ngModel)]="query" placeholder="Buscar producto de la carta…" [disabled]="!!blockedReason">
+        </span>
+        <div class="nuevo-chips">
+            <button type="button" *ngFor="let c of categories" [class.active]="c === category" (click)="category = c">{{c}}</button>
+        </div>
+        <div class="editor-nota">El precio grande es el <b>precio en Piwi</b> (el que ve y paga el cliente). Debajo, tu precio de carta.</div>
+    </div>
+
+    <div class="editor-vacio" *ngIf="!filteredCatalog.length">No hay productos que coincidan.</div>
+
+    <div class="orden-producto-item" *ngFor="let p of filteredCatalog; trackBy: trackProduct">
+        <div class="orden-producto-header accordion-item no-expandible">
+            <div class="orden-producto-header-content">
+                <img *ngIf="p.picture; else sinFoto" [src]="p.picture" [alt]="p.name" class="orden-producto-imagen">
+                <div class="orden-producto-info">
+                    <h4 class="orden-producto-nombre">{{p.name}}</h4>
+                    <p class="orden-producto-descripcion">
+                        {{ !p.available ? 'Agotado o fuera de horario' : (p.options.length ? optionNames(p) : p.review) }}
+                    </p>
+                </div>
+                <div class="orden-producto-precio-stack">
+                    <span class="orden-producto-precio">{{money(p.price.value)}}</span>
+                    <span class="orden-producto-precio-commerce">Carta: {{money(p.price.commerce)}}</span>
+                </div>
+                <button type="button" class="nuevo-btn-agregar" *ngIf="newItem?.product?.id !== p.id"
+                    [disabled]="!p.available || !!blockedReason" (click)="add(p)">{{ p.available ? 'Agregar' : 'Agotado' }}</button>
+            </div>
+        </div>
+        <ng-container *ngIf="newItem?.product?.id === p.id">
+            <ng-container *ngTemplateOutlet="optionsTpl; context: { $implicit: p, sel: newItem.sel, line: null, editable: true }"></ng-container>
+            <div class="orden-subtotal-card editor-nuevo-pie">
+                <span class="orden-subtotal-label">Sub Total</span>
+                <div class="editor-nuevo-acciones">
+                    <div class="orden-subtotal-valor-stack">
+                        <span class="orden-subtotal-valor">{{money(newPrice('value'))}}</span>
+                        <span class="orden-subtotal-valor-commerce">Carta: {{money(newPrice('commerce'))}}</span>
+                    </div>
+                    <button type="button" class="nuevo-deshacer editor-blanco" (click)="cancelNew()">Cancelar</button>
+                    <button type="button" class="nuevo-btn-agregar editor-agregar-orden" [disabled]="newErrors().length" (click)="confirmNew()">
+                        {{ newErrors().length ? newErrors()[0] : 'Agregar a la orden' }}
+                    </button>
+                </div>
+            </div>
+        </ng-container>
+    </div>
+</ng-template>
+
+<!-- ==================== RESUMEN ==================== -->
+<ng-template #resumenTpl>
+    <div class="orden-resumen-grid">
+        <div class="orden-resumen-item">
+            <div class="orden-resumen-item-label">Domicilio</div>
+            <div class="orden-resumen-item-valor">{{order?.getDeliveryPriceWithDiscountAndCurrency()}}</div>
+        </div>
+        <div class="orden-resumen-item">
+            <div class="orden-resumen-item-label">Propina</div>
+            <div class="orden-resumen-item-valor">{{order?.getTipAndCurrency()}}</div>
+        </div>
+        <div class="orden-resumen-item">
+            <div class="orden-resumen-item-label">Productos</div>
+            <div class="orden-resumen-item-valor">
+                <ng-container *ngIf="differs(productsBefore, productsNow)"><del class="editor-antes">{{money(productsBefore)}}</del><br></ng-container>
+                {{money(productsNow)}}
+            </div>
+        </div>
+        <div class="orden-resumen-item orden-resumen-total">
+            <div class="orden-resumen-item-label">
+                Total
+                <span class="nuevo-diff" *ngIf="differs(totalBefore, totalNow)">({{ totalNow >= totalBefore ? '+' : '−' }}{{money(totalNow - totalBefore >= 0 ? totalNow - totalBefore : totalBefore - totalNow)}})</span>
+            </div>
+            <div class="orden-resumen-item-valor">
+                <ng-container *ngIf="differs(totalBefore, totalNow)"><del class="editor-antes">{{money(totalBefore)}}</del><br></ng-container>
+                {{money(totalNow)}}
+            </div>
+        </div>
+    </div>
+    <div class="orden-resumen-comercio" *ngIf="showStoreAmount">
+        <div class="orden-resumen-comercio-label">Le corresponde al comercio</div>
+        <ng-container *ngIf="dirty && !previewError; else storeActual">
+            <div class="orden-resumen-comercio-valor-wrapper">
+                <div class="orden-resumen-comercio-valor-row">
+                    <span class="orden-resumen-comercio-valor-old">{{money(storeBefore)}}</span>
+                    <span class="orden-resumen-comercio-valor-arrow">→</span>
+                    <span class="orden-resumen-comercio-valor orden-resumen-comercio-valor-new" *ngIf="storeNow !== null">{{money(storeNow)}}</span>
+                    <span class="editor-calculando" *ngIf="storeNow === null"><i class="pi pi-spin pi-spinner"></i> calculando…</span>
+                </div>
+            </div>
+        </ng-container>
+        <ng-template #storeActual>
+            <div class="orden-resumen-comercio-valor">{{money(storeBefore)}}</div>
+        </ng-template>
+    </div>
+    <div class="nuevo-falta" *ngIf="previewError"><i class="pi pi-exclamation-circle"></i> {{previewError}}</div>
+</ng-template>
+
+<ng-template #sinFoto><div class="orden-producto-imagen editor-sin-foto"><i class="pi pi-image"></i></div></ng-template>

@@ -126,10 +126,17 @@ export class AppMenuComponent implements OnInit, OnDestroy, AfterViewInit {
     // ==================== PRODUCTOS / ZONA ====================
 
     storeFullName: string;
+    // Nombre de la marca de la sesión (de la sede cargada; al iniciar, el último guardado)
+    brandName: string = this.savedBrandName();
+
+    private savedBrandName(): string {
+        try { return JSON.parse(localStorage.getItem('storeBean') || 'null')?.brand?.name || ''; } catch { return ''; }
+    }
 
     getProducts(store_id: number) {
         this.productService.getProducts(store_id).subscribe((resp) => {
             let storeBean = StoreResponse.toBean(resp.data);
+            this.brandName = storeBean.brand?.name || this.brandName;
             localStorage.setItem('storeBean', JSON.stringify(storeBean));
             this.store.setStoreBean(storeBean);
             this.getPolygonByZone();

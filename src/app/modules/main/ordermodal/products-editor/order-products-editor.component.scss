@@ -1,0 +1,166 @@
+// Editor de productos de la orden. Usa las clases del modal de la orden (order.modal.component.scss, incluido en
+// styleUrls) y agrega solo las piezas de la edición. Colores del modal: verde Piwi #47AC34.
+$verde: #47AC34;
+$verde-oscuro: #3a8c2a;
+$verde-texto: #2E7D32;
+$verde-claro: #E8F5E9;
+$rojo: #C62828;
+$naranja: #E65100;
+$borde: #e0e0e0;
+$secundario: rgba(0, 0, 0, .6);
+
+.editor-estado {
+    height: calc(90vh - 80px);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    align-items: center;
+    justify-content: center;
+    color: $secundario;
+    .pi-exclamation-triangle { font-size: 2rem; color: $naranja; }
+}
+
+// ---------- cantidad, quitar, deshacer ----------
+.nuevo-qty {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    button {
+        width: 32px; height: 32px; border-radius: 50%;
+        border: 1px solid $verde; background: #fff; color: $verde;
+        font-weight: 700; font-size: 16px; cursor: pointer; padding: 0;
+        display: flex; align-items: center; justify-content: center;
+        &:hover:not(:disabled) { background: $verde-claro; }
+        &:disabled { opacity: .35; cursor: not-allowed; }
+    }
+    span { min-width: 22px; text-align: center; font-weight: 700; }
+    &.chico button { width: 28px; height: 28px; }
+}
+.nuevo-trash {
+    background: none; border: 0; color: #E74C3C; cursor: pointer;
+    width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+    &:hover { background: #fde8e8; }
+}
+.nuevo-deshacer {
+    background: none; border: 0; color: $verde-texto; cursor: pointer; flex-shrink: 0;
+    font: 600 13px Poppins, sans-serif;
+}
+.nuevo-tag {
+    font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 10px;
+    margin-left: 6px; vertical-align: middle; white-space: nowrap;
+    &.add { background: $verde-claro; color: $verde-texto; }
+    &.chg { background: #FFF3E0; color: $naranja; }
+    &.del { background: #fde8e8; color: $rojo; }
+}
+.orden-producto-item.quitado {
+    opacity: .5;
+    .orden-producto-nombre, .orden-producto-precio { text-decoration: line-through; }
+}
+.nuevo-unidades {
+    font-size: .75rem; color: $naranja; background: #FFF3E0;
+    padding: 4px 12px; margin: 0 1rem 4px; border-radius: 6px;
+}
+
+// ---------- opciones ----------
+.orden-opcion-titulo { flex-wrap: wrap; row-gap: 4px; }
+.nuevo-oblig {
+    background: $rojo; color: #fff; font-size: .62rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 10px; margin-left: 6px;
+}
+.nuevo-hint { font-size: .75rem; color: $secundario; margin-left: auto; font-weight: 500; }
+.nuevo-opt-sel {
+    cursor: pointer; border-radius: 6px; min-height: 38px;
+    &:hover { background: #F1F8EE; }
+}
+.nuevo-sub-off { opacity: .4; cursor: not-allowed !important; }
+.nuevo-marca { color: $verde; margin-right: 8px; font-size: 1rem; }
+.nuevo-falta {
+    display: flex; gap: 6px; align-items: center; width: 100%;
+    color: $rojo; font-size: .8rem; font-weight: 600; padding: 6px 0 2px;
+}
+.editor-sub-derecha { display: flex; align-items: center; gap: 12px; }
+
+// ---------- avisos ----------
+.nuevo-aviso {
+    display: flex; gap: 10px; align-items: flex-start;
+    border-radius: 8px; padding: 10px 12px; font-size: .85rem; margin-bottom: 1rem;
+    &.aviso-bloqueo { background: #FFF8E1; color: #6D4C00; }
+    &.aviso-info { background: $verde-claro; color: #1B5E20; }
+}
+.nuevo-agregar {
+    width: 100%; border: 2px dashed $verde; background: #F1F8EE; color: $verde-texto;
+    border-radius: 8px; padding: 12px; margin-bottom: 1rem; cursor: pointer;
+    font: 600 15px Poppins, sans-serif;
+    display: flex; gap: 8px; align-items: center; justify-content: center;
+}
+
+// Producto sin foto: mismo tamaño que la imagen, para que las tarjetas queden alineadas
+.editor-sin-foto {
+    display: flex; align-items: center; justify-content: center;
+    background: #F1F8EE; color: $verde; border: 1px solid #C8E6C9;
+    i { font-size: 1.3rem; }
+}
+
+// ---------- carta ----------
+.nuevo-catalogo-top { display: flex; flex-direction: column; gap: 10px; margin-bottom: 1rem; }
+.editor-sin-margen { margin: 0; }
+.editor-buscar { width: 100%; input { width: 100%; } }
+.nuevo-chips {
+    display: flex; gap: 8px; flex-wrap: wrap;
+    button {
+        border: 1px solid $borde; border-radius: 20px; background: #fff; color: #666;
+        padding: 6px 14px; font: 500 13px Poppins, sans-serif; cursor: pointer; white-space: nowrap;
+        &.active { background: $verde; border-color: $verde; color: #fff; }
+    }
+}
+.editor-nota { font-size: .8rem; color: $secundario; }
+.editor-vacio { text-align: center; color: $secundario; padding: 2rem 0; }
+.nuevo-btn-agregar {
+    border: 0; background: $verde; color: #fff; border-radius: 8px; padding: 8px 14px; cursor: pointer; flex-shrink: 0;
+    font: 600 13px Poppins, sans-serif;
+    &:disabled { background: $borde; color: #888; cursor: not-allowed; }
+}
+.editor-nuevo-pie { margin: 0 1rem 1rem; }
+.editor-nuevo-acciones { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.editor-blanco { color: #fff; }
+.editor-agregar-orden { background: #fff; color: $verde-texto; }
+
+// ---------- resumen y acciones ----------
+.editor-antes { font-size: .875rem; opacity: .7; }
+.nuevo-diff { font-size: .8rem; font-weight: 700; }
+.editor-calculando { font-size: .85rem; opacity: .85; }
+.editor-motivo {
+    width: 100%; border: 1px solid $borde; border-radius: 8px; padding: 10px 12px;
+    font: 14px Poppins, sans-serif;
+}
+.orden-botones-accion { flex-wrap: wrap; }
+
+// ---------- celular ----------
+.nuevo-motivo { display: flex; flex-direction: column; gap: 6px; margin-top: 1rem; }
+.editor-resumen-movil { margin-top: 1rem; border-radius: 8px; }
+.editor-tab { padding-bottom: 1rem !important; }
+.nuevo-barra {
+    flex-shrink: 0; background: #fff; border-top: 1px solid $borde;
+    box-shadow: 0 -4px 12px rgba(0, 0, 0, .08);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 10px;
+    .tot {
+        flex: 1; display: flex; flex-direction: column; line-height: 1.25; min-width: 0;
+        b { font-size: 1.15rem; color: $verde-texto; }
+        small { font-size: .72rem; color: $secundario; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .editor-barra-error { color: $rojo; font-weight: 600; }
+    }
+    button {
+        border: 0; border-radius: 10px; color: #fff; cursor: pointer; min-height: 46px; padding: 12px 20px;
+        background: linear-gradient(135deg, $verde 0%, $verde-oscuro 100%);
+        font: 600 15px Poppins, sans-serif;
+        display: flex; gap: 8px; align-items: center;
+        &:disabled { opacity: .5; cursor: not-allowed; }
+    }
+}
+@media (max-width: 768px) {
+    .nuevo-qty button { width: 34px; height: 34px; }
+    .nuevo-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+    .orden-producto-header-content { flex-wrap: wrap; }
+}

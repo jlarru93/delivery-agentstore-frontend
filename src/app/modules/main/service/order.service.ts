@@ -6,6 +6,7 @@ import { environment as env } from '../../../../environments/environment'
 import { AceptOrderRequest, CancelOrderRequest } from "./data/request";
 import { CANCEL_ORDER_STATUS, PREPARING_ORDER_STATUS, READY_ORDER_STATUS } from "src/app/utils/constant";
 import { OrderBean } from "../data";
+import { EditCatalogResponse, EditOrderProductsPreview, EditOrderProductsRequest } from "./data/edit-products";
 import { url } from "inspector";
 @Injectable({
   providedIn: 'root'
@@ -69,5 +70,20 @@ export class OrderService {
   updateReceivedByStoreMethodAvailable(uuid: string, received_by_store_method: string) {
     let path = '/order/' + uuid + '/receivedMethod/agent-store'
     return this.http.put<ObjetResponse<OrderResponse>>(env.url.backendOrder + path, { received_by_store_method: received_by_store_method })
+  }
+
+  /** Carta de la sede para editar los productos de la orden (precio Piwi y de carta, opciones y reglas). */
+  getEditProductsCatalog(uuid: string) {
+    return this.http.get<ObjetResponse<EditCatalogResponse>>(env.url.backendOrder + `/order/${uuid}/products/catalog/agent-store`)
+  }
+
+  /** Calcula los montos que quedarían con la lista de productos, sin guardar. */
+  previewEditProducts(uuid: string, body: EditOrderProductsRequest) {
+    return this.http.put<ObjetResponse<EditOrderProductsPreview>>(env.url.backendOrder + `/order/${uuid}/products/agent-store`, { ...body, preview: true })
+  }
+
+  /** Guarda la lista final de productos de la orden. */
+  editProducts(uuid: string, body: EditOrderProductsRequest) {
+    return this.http.put<ObjetResponse<OrderResponse>>(env.url.backendOrder + `/order/${uuid}/products/agent-store`, { ...body, preview: false })
   }
 }

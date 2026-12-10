@@ -36,12 +36,13 @@ import { TooltipModule } from "primeng/tooltip";
 import { DropdownModule } from "primeng/dropdown";
 import { OrderModalComponent } from "./ordermodal/order.modal.component";
 import { OrderChatComponent } from "./ordermodal/order-chat/order-chat.component";
+import { OrderProductsEditorComponent } from "./ordermodal/products-editor/order-products-editor.component";
 import { SupportSharedModule } from "../support/support-shared.module";
 import { TabViewModule } from "primeng/tabview";
 import { RequestTripService } from "../request-trip/services/request-trip.service";
 
 @NgModule({
-    declarations: [MainComponent,CircleProgress,OrderModalComponent,OrderChatComponent],
+    declarations: [MainComponent,CircleProgress,OrderModalComponent,OrderChatComponent,OrderProductsEditorComponent],
     imports: [
       SupportSharedModule,
       AvatarModule,

@@ -42,6 +42,23 @@ $border-subtle: rgba(255, 255, 255, 0.1);
     margin-bottom: 8px;
 }
 
+// Marca de la sesión, encima de las tiendas
+.brand-current {
+    margin-bottom: 12px;
+
+    .store-selector-label { margin-bottom: 4px; }
+
+    .brand-current-name {
+        display: block;
+        font-size: 15px;
+        font-weight: 700;
+        color: $text-primary;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+}
+
 // ==================== TIENDA ÚNICA (SWITCH) ====================
 .store-single-container {
     display: flex;
