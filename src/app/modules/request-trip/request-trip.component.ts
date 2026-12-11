@@ -1281,6 +1281,7 @@ export class RequestTripComponent implements OnInit, AfterViewInit, OnDestroy {
         lat: this.request_trip.addresses[1].point.coordinates[1],
         lng: this.request_trip.addresses[1].point.coordinates[0],
       },
+      storeId: this.request_trip.store?.id, // sede elegida (estadística de consultas de precio)
     };
 
     if(request.destination.lat != 0 && request.destination.lng !=0){

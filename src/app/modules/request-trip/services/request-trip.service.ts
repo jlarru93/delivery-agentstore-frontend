@@ -60,9 +60,10 @@ export class RequestTripService {
   }
   onGetPaymentOrderService(request: RequestOrderPayment) {
     let path = "/order/delivery/price/agent-store";
+    // source: v1 = «Solicitar Viaje» (estadística de consultas de precio en salud de comercios)
     return this.http.post<ObjetResponse<ResponseOrderPayment>>(
       env.url.backendOrder + path,
-      request
+      { ...request, source: "v1" }
     );
   }
   onCancelOrderService(id: string,request:any) {

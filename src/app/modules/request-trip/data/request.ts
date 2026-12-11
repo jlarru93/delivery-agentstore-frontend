@@ -82,5 +82,6 @@ export class Point {
       lat: number;
       lng: number;
   };
+  storeId?: number;
 
 }
