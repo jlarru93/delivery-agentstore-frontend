@@ -2563,3 +2563,51 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
     }
 }
 .btn-editar-modal[disabled] { opacity: .55; cursor: not-allowed; }
+
+
+// ========== FOTOS DEL PEDIDO ==========
+.orden-fotos-pedido {
+    border: 2px solid var(--piwi-green, #47AC34);
+    margin-bottom: 0.75rem;
+
+    .orden-info-card-titulo {
+        color: var(--piwi-green-dark, #2F8021);
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+}
+
+.orden-fotos-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+
+    img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: cover;
+        border-radius: var(--piwi-radius-sm, 8px);
+        cursor: zoom-in;
+    }
+
+    img:first-child:last-child {
+        grid-column: span 3;
+        aspect-ratio: 16 / 10;
+    }
+}
+
+.orden-foto-full {
+    position: relative;
+
+    .orden-foto-nav {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        background: rgba(0, 0, 0, 0.55);
+        border: none;
+
+        &.prev { left: 0.5rem; }
+        &.next { right: 0.5rem; }
+    }
+}

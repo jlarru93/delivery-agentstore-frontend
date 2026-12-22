@@ -454,6 +454,8 @@ export class OrderResponse {
     urlTracking:string
     deliveryPriceMongo?: DeliveryPriceMongoResponse
     evidenceReceptionOrder?: string
+    /** Fotos del pedido que adjuntó la sede al crear la orden Express (para reconocerlo cuando llega el motorizado) */
+    orderPhotos?: string[]
     /** Sube cada vez que se editan los productos: la edición lo manda para no pisar cambios de otro. */
     productsVersion?: number
 
@@ -520,6 +522,7 @@ export class OrderResponse {
             }
         }));
         bean.evidenceReceptionOrder = self?.evidenceReceptionOrder ?? null
+        bean.orderPhotos = Array.isArray(self?.orderPhotos) ? self.orderPhotos : []
         bean.productsVersion = self?.productsVersion ?? 0
         return bean
     }
