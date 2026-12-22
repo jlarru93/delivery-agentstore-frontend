@@ -609,6 +609,15 @@
 
 <!-- ==================== TEMPLATE REUTILIZABLE: INFO ==================== -->
 <ng-template #infoTemplate let-desktop="desktop">
+    <!-- FOTOS DEL PEDIDO: las adjuntó la sede al crear la orden Express; el motorizado muestra las mismas al recoger -->
+    <div class="orden-info-card orden-fotos-pedido" *ngIf="orderSelected?.orderPhotos?.length">
+        <h4 class="orden-info-card-titulo"><i class="pi pi-images"></i> Fotos del pedido ({{orderSelected.orderPhotos.length}})</h4>
+        <div class="orden-fotos-grid">
+            <img *ngFor="let url of orderSelected.orderPhotos; let i = index"
+                 [src]="url" alt="Foto del pedido" loading="lazy"
+                 (click)="openOrderPhoto(i)" />
+        </div>
+    </div>
     <div class="orden-info-pair">
     <!-- MÉTODO DE PAGO -->
     <div class="orden-info-card">
@@ -1492,6 +1501,28 @@
             (click)="confirmarOrdenLista()">
         </button>
     </ng-template>
+</p-dialog>
+
+<!-- DIALOG: Foto del pedido a pantalla completa -->
+<p-dialog
+    [(visible)]="showOrderPhoto"
+    [modal]="true"
+    [draggable]="false"
+    [resizable]="false"
+    [closable]="true"
+    [header]="'Foto del pedido ' + (orderPhotoIndex + 1) + ' de ' + (orderSelected?.orderPhotos?.length || 0)"
+    styleClass="evidence-fullscreen-dialog"
+    [style]="{ width: '95vw', maxWidth: '600px' }">
+    <div class="evidence-fullscreen-content orden-foto-full">
+        <img *ngIf="orderSelected?.orderPhotos?.[orderPhotoIndex]"
+             [src]="orderSelected.orderPhotos[orderPhotoIndex]"
+             alt="Foto del pedido"
+             class="evidence-fullscreen-image" />
+        <ng-container *ngIf="(orderSelected?.orderPhotos?.length || 0) > 1">
+            <button pButton type="button" icon="pi pi-chevron-left" class="p-button-rounded orden-foto-nav prev" (click)="moveOrderPhoto(-1)"></button>
+            <button pButton type="button" icon="pi pi-chevron-right" class="p-button-rounded orden-foto-nav next" (click)="moveOrderPhoto(1)"></button>
+        </ng-container>
+    </div>
 </p-dialog>
 
 <!-- DIALOG: Evidencia Fullscreen -->

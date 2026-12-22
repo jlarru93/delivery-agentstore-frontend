@@ -760,6 +760,20 @@ export class OrderModalComponent implements OnInit, OnDestroy {
 
     closeOptionBusinessIdDialog() { }
 
+    // ========== FOTOS DEL PEDIDO ==========
+    showOrderPhoto = false;
+    orderPhotoIndex = 0;
+
+    openOrderPhoto(index: number): void {
+        this.orderPhotoIndex = index;
+        this.showOrderPhoto = true;
+    }
+
+    moveOrderPhoto(step: number): void {
+        const n = this.orderSelected?.orderPhotos?.length || 0;
+        if (n) this.orderPhotoIndex = (this.orderPhotoIndex + step + n) % n;
+    }
+
     // ========== EVIDENCIA FULLSCREEN ==========
     showEvidenceFullscreen: boolean = false;
 
