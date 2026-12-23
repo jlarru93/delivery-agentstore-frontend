@@ -2565,17 +2565,19 @@ $orden-surface-hover: rgba(0, 0, 0, .04);
 .btn-editar-modal[disabled] { opacity: .55; cursor: not-allowed; }
 
 
-// ========== FOTOS DEL PEDIDO ==========
-.orden-fotos-pedido {
-    border: 2px solid var(--piwi-green, #47AC34);
-    margin-bottom: 0.75rem;
+// ========== FOTOS DEL PEDIDO (pestaña "Fotos") ==========
+.orden-modal-fotos {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1rem;
+}
 
-    .orden-info-card-titulo {
-        color: var(--piwi-green-dark, #2F8021);
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-    }
+.orden-fotos-ayuda {
+    margin: 0.5rem 0 0;
+    font-size: 0.8rem;
+    color: var(--piwi-gray-500, #6b7280);
+    text-align: center;
 }
 
 .orden-fotos-grid {
