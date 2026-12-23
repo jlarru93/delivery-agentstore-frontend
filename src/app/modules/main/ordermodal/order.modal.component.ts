@@ -60,6 +60,8 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     // Vista "Incidencia": el caso de Piwi abierto en este pedido (app-case-thread)
     showCaseView: boolean = false;
     showChatView: boolean = false;
+    /** Vista "Fotos": las fotos del pedido Express, en su propia pestaña */
+    showPhotosView: boolean = false;
     mobileTab: number = 0;
     /** Editor de productos de la orden tradicional (planificacion/edicion-productos-orden). */
     showProductsEditor: boolean = false;
@@ -152,18 +154,28 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         this.showMapView = false
         this.showCaseView = false
         this.showChatView = false
+        this.showPhotosView = false
     }
 
     showCase() {
         this.showMapView = false
         this.showChatView = false
+        this.showPhotosView = false
         this.showCaseView = true
     }
 
     showChat() {
         this.showMapView = false
         this.showCaseView = false
+        this.showPhotosView = false
         this.showChatView = true
+    }
+
+    showPhotos() {
+        this.showMapView = false
+        this.showCaseView = false
+        this.showChatView = false
+        this.showPhotosView = true
     }
 
     /** "Chat" o "Chat (2)" con los mensajes sin leer de la orden */
@@ -263,6 +275,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         this.showMapView = false;
         this.showCaseView = false;
         this.showChatView = false;
+        this.showPhotosView = false;
         this.mobileTab = 0;
         this.stopTrackingPolling();
         if (this.leafletMap) {
@@ -372,6 +385,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
         if (this.startOnChat) {
             this.showMapView = false;
             this.showCaseView = false;
+            this.showPhotosView = false;
             this.showChatView = true;
             this.mobileTab = this.mobileChatTab;
         }
@@ -698,6 +712,7 @@ export class OrderModalComponent implements OnInit, OnDestroy {
     toggleMapView() {
         this.showCaseView = false;
         this.showChatView = false;
+        this.showPhotosView = false;
         // Sin productos (Express) el mapa no se "apaga": no hay otra vista a la cual volver
         this.showMapView = this.showProductsTab ? !this.showMapView : true;
         if (this.showMapView) {

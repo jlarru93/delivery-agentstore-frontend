@@ -67,7 +67,7 @@
                 <!-- TOGGLE PRODUCTOS / MAPA / INCIDENCIA -->
                 <div class="orden-view-toggle">
                     <button class="toggle-btn" *ngIf="showProductsTab"
-                            [class.active]="!showMapView && !showCaseView && !showChatView" 
+                            [class.active]="!showMapView && !showCaseView && !showChatView && !showPhotosView" 
                             (click)="showProducts()">
                         <i class="pi pi-list"></i> Productos
                     </button>
@@ -75,6 +75,10 @@
                             [class.active]="showMapView" 
                             (click)="toggleMapView()">
                         <i class="pi pi-map"></i> Mapa
+                    </button>
+                    <button class="toggle-btn" *ngIf="orderSelected?.orderPhotos?.length"
+                            [class.active]="showPhotosView" (click)="showPhotos()">
+                        <i class="pi pi-images"></i> Fotos ({{orderSelected.orderPhotos.length}})
                     </button>
                     <button class="toggle-btn" [class.active]="showChatView" (click)="showChat()">
                         <i class="pi pi-comments"></i> {{ chatTabLabel }}
@@ -97,6 +101,11 @@
                     <app-order-cases [orderId]="orderSelected?.id" [storeId]="orderStoreId" [startCode]="orderCase?.code"></app-order-cases>
                 </div>
                 
+                <!-- VISTA FOTOS: las que adjuntó la sede al crear la orden Express -->
+                <div class="orden-modal-fotos" *ngIf="showPhotosView">
+                    <ng-container *ngTemplateOutlet="photosTemplate"></ng-container>
+                </div>
+
                 <!-- VISTA MAPA -->
                 <div class="orden-modal-mapa-container" *ngIf="showMapView">
                     <!-- Mapa Leaflet -->
@@ -141,7 +150,7 @@
                 </div>
                 
                 <!-- VISTA PRODUCTOS -->
-                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView && !showChatView">
+                <div class="orden-modal-productos-scroll" *ngIf="!showMapView && !showCaseView && !showChatView && !showPhotosView">
                     <button id="btnOnClicked" (click)="accordionFunction()" style="display: none;"></button>
                     
                     <!-- Mensaje si no hay productos -->
@@ -586,6 +595,13 @@
                         <app-order-cases [orderId]="orderSelected?.id" [storeId]="orderStoreId" [startCode]="orderCase?.code"></app-order-cases>
                     </div>
                 </p-tabPanel>
+
+                <!-- TAB: FOTOS (después de Incidencia, para no mover los índices de Chat e Incidencia) -->
+                <p-tabPanel [header]="'Fotos (' + orderSelected.orderPhotos.length + ')'" *ngIf="orderSelected?.orderPhotos?.length">
+                    <div class="orden-mobile-tab-content">
+                        <ng-container *ngTemplateOutlet="photosTemplate"></ng-container>
+                    </div>
+                </p-tabPanel>
             </p-tabView>
             
             <!-- FAB IMPRIMIR (MÓVIL): oculto mientras imprimir no funcione en celular -->
@@ -607,17 +623,19 @@
 <order-products-editor *ngIf="showProductsEditor" [order]="orderSelected" [(visible)]="showProductsEditor"
     (saved)="onProductsSaved($event)"></order-products-editor>
 
+<!-- ==================== TEMPLATE REUTILIZABLE: FOTOS DEL PEDIDO ==================== -->
+<!-- Las adjuntó la sede al crear la orden Express; el motorizado ve las mismas al recoger -->
+<ng-template #photosTemplate>
+    <div class="orden-fotos-grid">
+        <img *ngFor="let url of orderSelected?.orderPhotos; let i = index"
+             [src]="url" alt="Foto del pedido" loading="lazy"
+             (click)="openOrderPhoto(i)" />
+    </div>
+    <p class="orden-fotos-ayuda">Toca una foto para verla en grande.</p>
+</ng-template>
+
 <!-- ==================== TEMPLATE REUTILIZABLE: INFO ==================== -->
 <ng-template #infoTemplate let-desktop="desktop">
-    <!-- FOTOS DEL PEDIDO: las adjuntó la sede al crear la orden Express; el motorizado muestra las mismas al recoger -->
-    <div class="orden-info-card orden-fotos-pedido" *ngIf="orderSelected?.orderPhotos?.length">
-        <h4 class="orden-info-card-titulo"><i class="pi pi-images"></i> Fotos del pedido ({{orderSelected.orderPhotos.length}})</h4>
-        <div class="orden-fotos-grid">
-            <img *ngFor="let url of orderSelected.orderPhotos; let i = index"
-                 [src]="url" alt="Foto del pedido" loading="lazy"
-                 (click)="openOrderPhoto(i)" />
-        </div>
-    </div>
     <div class="orden-info-pair">
     <!-- MÉTODO DE PAGO -->
     <div class="orden-info-card">
